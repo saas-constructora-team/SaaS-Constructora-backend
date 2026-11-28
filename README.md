@@ -219,9 +219,15 @@ Configurar en **Settings → Secrets and variables → Actions**:
   `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`
 - `GOOGLE_CLIENT_ID`
 - `JWT_PRIVATE_KEY`, `JWT_TTL_MINUTES`
-- `APP_BASE_URL`
+- `APP_BASE_URL` (URL del frontend, usada en enlaces de correo)
+- `APP_CORS_ALLOWED_ORIGINS` (orígenes autorizados a llamar a la API, separados
+  por coma; en producción el dominio de Cloudflare Workers del frontend)
 
 `GITHUB_TOKEN` lo provee Actions para publicar en GHCR.
+
+> CORS se aplica en la cadena de Spring Security, por lo que incluso las
+> respuestas `401`/`403` incluyen `Access-Control-Allow-Origin`. No se habilitan
+> credenciales: la sesión viaja en el header `Authorization`.
 
 ### Destino de despliegue (pendiente)
 
