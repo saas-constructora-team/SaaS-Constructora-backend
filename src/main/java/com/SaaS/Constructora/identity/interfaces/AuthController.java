@@ -26,6 +26,7 @@ import com.SaaS.Constructora.identity.interfaces.dto.RegisterTenantRequest;
 import com.SaaS.Constructora.identity.interfaces.dto.RegisterTenantResponse;
 import com.SaaS.Constructora.identity.interfaces.dto.ResetPasswordRequest;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,6 +35,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -46,13 +49,15 @@ class AuthController {
     private final ResetPasswordUseCase resetPasswordUseCase;
     private final AcceptInvitationUseCase acceptInvitationUseCase;
     private final InvitationQueryService invitationQueryService;
+    private final String googleClientId;
 
     AuthController(LoginUseCase loginUseCase, RegisterTenantUseCase registerTenantUseCase,
                    GoogleAuthUseCase googleAuthUseCase,
                    RequestPasswordResetUseCase requestPasswordResetUseCase,
                    ResetPasswordUseCase resetPasswordUseCase,
                    AcceptInvitationUseCase acceptInvitationUseCase,
-                   InvitationQueryService invitationQueryService) {
+                   InvitationQueryService invitationQueryService,
+                   @Value("${google.client-id:}") String googleClientId) {
         this.loginUseCase = loginUseCase;
         this.registerTenantUseCase = registerTenantUseCase;
         this.googleAuthUseCase = googleAuthUseCase;
@@ -60,6 +65,7 @@ class AuthController {
         this.resetPasswordUseCase = resetPasswordUseCase;
         this.acceptInvitationUseCase = acceptInvitationUseCase;
         this.invitationQueryService = invitationQueryService;
+        this.googleClientId = googleClientId;
     }
 
     @PostMapping("/login")
@@ -79,6 +85,18 @@ class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(RegisterTenantResponse.from(
                 result.accessToken(), result.expiresInSeconds(), result.tenant(),
                 result.admin(), result.membership()));
+    }
+
+    /**
+     * Expone el client-id público de Google para que el frontend inicialice
+     * Google Identity Services sin hallarlo en variables de entorno. El valor
+     * no es un secreto (aparece en la consola de Google y en el propio ID token).
+     * Si no está configurado, devuelve una cadena vacía y el frontend oculta
+     * el botón de Google.
+     */
+    @GetMapping("/google/client-id")
+    ResponseEntity<Map<String, String>> googleClientId() {
+        return ResponseEntity.ok(Map.of("clientId", googleClientId == null ? "" : googleClientId));
     }
 
     // HU-01: inicio de sesión o alta con Google. 200 si la cuenta ya existía,

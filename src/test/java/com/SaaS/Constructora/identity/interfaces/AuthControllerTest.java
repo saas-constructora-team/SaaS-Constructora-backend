@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -36,6 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(AuthController.class)
 @AutoConfigureMockMvc(addFilters = false) // el SecurityConfig real no aplica en este slice
+@TestPropertySource(properties = "google.client-id=test-client-id.apps.googleusercontent.com")
 class AuthControllerTest {
 
     @Autowired
@@ -61,6 +63,13 @@ class AuthControllerTest {
 
     @MockitoBean
     private InvitationQueryService invitationQueryService;
+
+    @Test
+    void googleClientIdDevuelveElValorConfigurado() throws Exception {
+        mockMvc.perform(get("/api/auth/google/client-id"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.clientId").value("test-client-id.apps.googleusercontent.com"));
+    }
 
     @Test
     void loginConCredenciasValidasDevuelve200YToken() throws Exception {
