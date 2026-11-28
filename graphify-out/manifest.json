@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "pom.xml": {
-    "mtime": 1795399379.8111374,
-    "seen": 1795525945.5560102,
-    "ast_hash": "fb82fbb5106229791d81adce830468a5",
+    "mtime": 1795791160.8712447,
+    "seen": 1795889994.5060833,
+    "ast_hash": "d3d0d88f90e44a24cbbc91c42005ab30",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/ConstructoraApplication.java": {
@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/application/GoogleAuthUseCase.java": {
-    "mtime": 1795386205.5264432,
-    "seen": 1795525945.5560791,
-    "ast_hash": "9eadcf2d52b0b61038422a977bdca04e",
+    "mtime": 1795831700.2352564,
+    "seen": 1795889994.506175,
+    "ast_hash": "c08aabbea3bc691a42818f4549fdcc80",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/application/LoginUseCase.java": {
@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/application/RegisterTenantUseCase.java": {
-    "mtime": 1795386188.0392668,
-    "seen": 1795525945.5561082,
-    "ast_hash": "31f406181a98a7c4e2b5cddf9b20905e",
+    "mtime": 1795831695.147339,
+    "seen": 1795889994.5061965,
+    "ast_hash": "e0f901ae60c073093af2f2c7883f0b0c",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/application/RequestPasswordResetUseCase.java": {
@@ -54,15 +54,15 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/application/UserQueryService.java": {
-    "mtime": 1795389395.3995786,
-    "seen": 1795525945.556119,
-    "ast_hash": "1addadbc3551215b01da5ee878708830",
+    "mtime": 1795800515.278049,
+    "seen": 1795889994.5062091,
+    "ast_hash": "9363ba9fc486a708f2a2eafb25b9ad2d",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/application/UserSummary.java": {
-    "mtime": 1795389140.9445128,
-    "seen": 1795525945.5561209,
-    "ast_hash": "4322b4639c4ccccb61ae11cfe150d9a3",
+    "mtime": 1795824936.7811239,
+    "seen": 1795889994.5062108,
+    "ast_hash": "9bc18375c0d8db56ba38386dc7147414",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/application/ports/EmailSender.java": {
@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/application/ports/UserRepository.java": {
-    "mtime": 1795389375.3432481,
-    "seen": 1795525945.5561366,
-    "ast_hash": "62f9ac170508274080b46a836add3b05",
+    "mtime": 1795824943.8412223,
+    "seen": 1795889994.5062292,
+    "ast_hash": "63b377a43486d07880902b19a32aae34",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/domain/ExternalIdentity.java": {
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/domain/Membership.java": {
-    "mtime": 1795369283.845332,
-    "seen": 1795525945.55614,
-    "ast_hash": "9936ef67ccf6603561cf0909bc47bec5",
+    "mtime": 1795800434.2943418,
+    "seen": 1795889994.5062327,
+    "ast_hash": "c49fab102daa5635139b2c3388a01ab8",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/domain/PasswordResetToken.java": {
@@ -126,21 +126,21 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/domain/Role.java": {
-    "mtime": 1795369293.529163,
-    "seen": 1795525945.5561466,
-    "ast_hash": "b1f2a241455f4dc4c4aa060f4ac6d714",
+    "mtime": 1795800382.7063959,
+    "seen": 1795889994.50624,
+    "ast_hash": "3571af9ca2fa495a0d79750025ba01bd",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/domain/Tenant.java": {
-    "mtime": 1794246535.459624,
-    "seen": 1794249785.8577487,
-    "ast_hash": "0f7fb2c9de30dc746c92005dafefd7f7",
+    "mtime": 1795824886.2482693,
+    "seen": 1795889994.5062418,
+    "ast_hash": "5e98a9dd22198d6503c67e974469348d",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/domain/User.java": {
-    "mtime": 1793543890.0994766,
-    "seen": 1793545641.6605158,
-    "ast_hash": "3db11dddbf78c2478c64bfb3ac921d26",
+    "mtime": 1795824874.4120293,
+    "seen": 1795889994.5062435,
+    "ast_hash": "f88de4e4a97d5fe8c11b281daebc91f4",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/infrastructure/EmailTemplates.java": {
@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/infrastructure/MembershipJpaEntity.java": {
-    "mtime": 1795369301.8850172,
-    "seen": 1795525945.5561678,
-    "ast_hash": "eaf6242edeb7d2c7beb138fbebb68842",
+    "mtime": 1795800453.8702934,
+    "seen": 1795889994.5062616,
+    "ast_hash": "bed228c147158cb8ff9e4e5867269ead",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/infrastructure/MembershipJpaRepository.java": {
@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/infrastructure/MembershipRepositoryAdapter.java": {
-    "mtime": 1795369312.828826,
-    "seen": 1795525945.5561712,
-    "ast_hash": "dd114a222a6aaa3f6b1e8619d78ca723",
+    "mtime": 1795800461.926269,
+    "seen": 1795889994.5062652,
+    "ast_hash": "9dc1699e3cb7cc60fd15338461f81095",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/infrastructure/PasswordResetTokenJpaEntity.java": {
@@ -222,9 +222,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/infrastructure/TenantJpaEntity.java": {
-    "mtime": 1794246535.467624,
-    "seen": 1794249785.857774,
-    "ast_hash": "a1ed03c2a77a2af3d963af6522719063",
+    "mtime": 1795824900.7165418,
+    "seen": 1795889994.506276,
+    "ast_hash": "656aafeff9ce64e2c2802ab6681a6702",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/infrastructure/TenantJpaRepository.java": {
@@ -234,27 +234,27 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/infrastructure/TenantRepositoryAdapter.java": {
-    "mtime": 1794246535.467624,
-    "seen": 1794249785.8577776,
-    "ast_hash": "5dfa54fc50d8a34e2b508296f911477f",
+    "mtime": 1795824907.3926597,
+    "seen": 1795889994.5062797,
+    "ast_hash": "3851127d7e0cb3786c642a903a5045a0",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/infrastructure/UserJpaEntity.java": {
-    "mtime": 1794462774.089095,
-    "seen": 1794539837.4884746,
-    "ast_hash": "e31deabf80898981aebea370bcdb73f8",
+    "mtime": 1795824900.7125416,
+    "seen": 1795889994.5062814,
+    "ast_hash": "eaa0fa2d52ff9170e4b71c18e952f415",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/infrastructure/UserJpaRepository.java": {
-    "mtime": 1795389351.2268064,
-    "seen": 1795525945.5561879,
-    "ast_hash": "e634cc9682ff31e2ad227811abbcbe36",
+    "mtime": 1795824929.5370176,
+    "seen": 1795889994.5062835,
+    "ast_hash": "5fd2995f1e2c320a0d4369a3bdf0ccc6",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/infrastructure/UserRepositoryAdapter.java": {
-    "mtime": 1795389386.1994312,
-    "seen": 1795525945.5561895,
-    "ast_hash": "5b9de1f8432aefbe83640ecd0605b656",
+    "mtime": 1795824943.8452222,
+    "seen": 1795889994.506285,
+    "ast_hash": "a40276abd58b2c3f7f5aa4a4cc9c7282",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/interfaces/AuthController.java": {
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/interfaces/UserController.java": {
-    "mtime": 1795369341.5563242,
-    "seen": 1795525945.5561924,
-    "ast_hash": "c6480d994c44df056c9707c3f9c3bb02",
+    "mtime": 1795800525.0819979,
+    "seen": 1795889994.506291,
+    "ast_hash": "eae027975da44205b2f37bfef75a35d8",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/interfaces/dto/ForgotPasswordRequest.java": {
@@ -294,9 +294,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/interfaces/dto/LoginResponse.java": {
-    "mtime": 1795305003.731153,
-    "seen": 1795525945.556204,
-    "ast_hash": "f4887f6910592ed934e9c2e762c8c7b9",
+    "mtime": 1795824951.0533175,
+    "seen": 1795889994.5063074,
+    "ast_hash": "304556744df15703bd91f59548f91cca",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/interfaces/dto/MessageResponse.java": {
@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/interfaces/dto/UserResponse.java": {
-    "mtime": 1795369336.7084088,
-    "seen": 1795525945.5562122,
-    "ast_hash": "a4f031ed0f5fc306ababe7feb17b807f",
+    "mtime": 1795824951.0453174,
+    "seen": 1795889994.5063195,
+    "ast_hash": "c7bf98e7f3dd66d7f6662d22b369f7d1",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/shared/security/AuthenticatedUser.java": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/shared/security/SecurityConfig.java": {
-    "mtime": 1795305003.735153,
-    "seen": 1795525945.556356,
-    "ast_hash": "cdc0f6acb7ec89fb6ef1b072e000480d",
+    "mtime": 1795823616.5702791,
+    "seen": 1795889994.5065212,
+    "ast_hash": "162a30591b390d7084ee2c4c72dc9823",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/shared/security/TenantClaims.java": {
@@ -384,9 +384,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/shared/security/WebConfig.java": {
-    "mtime": 1793549354.6906335,
-    "seen": 1793555434.192078,
-    "ast_hash": "fa0fa1da737a5ad40a9d096d61e6059d",
+    "mtime": 1795823544.5510418,
+    "seen": 1795889994.506528,
+    "ast_hash": "375b7df8cb356d9e3e122688cfd974b7",
     "semantic_hash": ""
   },
   "src/main/resources/db/migration/V1__create_projects.sql": {
@@ -474,21 +474,21 @@
     "semantic_hash": ""
   },
   "src/test/java/com/SaaS/Constructora/projects/ProjectServiceTest.java": {
-    "mtime": 1795392334.0874515,
-    "seen": 1795525945.5564485,
-    "ast_hash": "a78213793f373dad0b01b341e2b8aaff",
+    "mtime": 1795794999.723097,
+    "seen": 1795889994.5066721,
+    "ast_hash": "55decc0cb60151295f9bd2c0946c9e47",
     "semantic_hash": ""
   },
   "src/test/java/com/SaaS/Constructora/projects/ProjectStageIntegrationTest.java": {
-    "mtime": 1795361559.055493,
-    "seen": 1795525945.5564501,
-    "ast_hash": "19aeb7ded24974c658f8725df2c4c7d5",
+    "mtime": 1795828246.5441115,
+    "seen": 1795889994.5066736,
+    "ast_hash": "81a1bed8ed17b914d71a938ffe73ba99",
     "semantic_hash": ""
   },
   "src/test/java/com/SaaS/Constructora/projects/ProjectStageServiceTest.java": {
-    "mtime": 1795385982.598844,
-    "seen": 1795525945.5564518,
-    "ast_hash": "125a0d25bd4c8b7c9e9a3b4574fccab4",
+    "mtime": 1795828219.120727,
+    "seen": 1795889994.5066755,
+    "ast_hash": "f8f0237d844480a466bbe622de29f28e",
     "semantic_hash": ""
   },
   "src/test/java/com/SaaS/Constructora/projects/ProjectTenantIntegrationTest.java": {
@@ -504,9 +504,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/shared/security/MembershipValidationFilter.java": {
-    "mtime": 1795389127.0039139,
-    "seen": 1795525945.5563526,
-    "ast_hash": "99749584c919efecce0472deb0099244",
+    "mtime": 1795823606.5229516,
+    "seen": 1795889994.5065176,
+    "ast_hash": "7d4138e0b923af251f7bc63a036ad207",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/shared/security/TenantContext.java": {
@@ -522,9 +522,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/application/PermissionManagementUseCase.java": {
-    "mtime": 1795369332.8484764,
-    "seen": 1795525945.556101,
-    "ast_hash": "def964cfb1820dc9aa3aeacfe511f442",
+    "mtime": 1795825125.2742329,
+    "seen": 1795889994.5061893,
+    "ast_hash": "85e6ba3ec5e0d12bd1a8e42922c001e3",
     "semantic_hash": ""
   },
   "src/main/resources/db/migration/V9__migrate_identity_to_memberships.sql": {
@@ -558,15 +558,15 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/shared/api/ApiError.java": {
-    "mtime": 1794247387.1118364,
-    "seen": 1794249785.857866,
-    "ast_hash": "dfd2b0ad28d433fac24cecc944686166",
+    "mtime": 1795824218.6442716,
+    "seen": 1795889994.5064924,
+    "ast_hash": "6ff78aa74df9c855edcc474fc31b822c",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/shared/api/GlobalExceptionHandler.java": {
-    "mtime": 1795398710.0752876,
-    "seen": 1795525945.556332,
-    "ast_hash": "6474cd928ba99700e32503a956728f6b",
+    "mtime": 1795824117.103097,
+    "seen": 1795889994.5064943,
+    "ast_hash": "06fb981394974f184fb03382515735f0",
     "semantic_hash": ""
   },
   "src/main/resources/db/migration/V11__add_tenant_company_details.sql": {
@@ -594,9 +594,9 @@
     "semantic_hash": ""
   },
   "src/test/java/com/SaaS/Constructora/personnel/PersonnelServiceTest.java": {
-    "mtime": 1795385982.4188485,
-    "seen": 1795525945.5564353,
-    "ast_hash": "8f9bebe717c60a7f28fba821ef33c0a4",
+    "mtime": 1795828420.3800464,
+    "seen": 1795889994.5066562,
+    "ast_hash": "ea9e968939ec05feb528af318931526d",
     "semantic_hash": ""
   },
   "src/test/java/com/SaaS/Constructora/shared/security/JwtServiceTest.java": {
@@ -648,9 +648,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/application/InvitationIssued.java": {
-    "mtime": 1795364756.6868777,
-    "seen": 1795525945.5560834,
-    "ast_hash": "b5c8055ec83116ae1ca894b4bdf030ad",
+    "mtime": 1795825110.8862479,
+    "seen": 1795889994.5061786,
+    "ast_hash": "41f0644d3142b8e7441aa1182569b29d",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/application/InvitationPreview.java": {
@@ -666,15 +666,15 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/application/InviteMembershipUseCase.java": {
-    "mtime": 1795525636.0958545,
-    "seen": 1795525945.5560892,
-    "ast_hash": "6d4bc7ca93a41c77f4307f88dd2b79c7",
+    "mtime": 1795825110.8862479,
+    "seen": 1795889994.5061836,
+    "ast_hash": "7ee514207c2288969c9ae8fa3609ffa2",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/application/ResendInvitationUseCase.java": {
-    "mtime": 1795364791.6181903,
-    "seen": 1795525945.5561123,
-    "ast_hash": "19cde526ee20f7c64b698ddfbbb67d54",
+    "mtime": 1795825117.9782424,
+    "seen": 1795889994.5062003,
+    "ast_hash": "22fc90be6c969b8e39a995a339efa29e",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/application/ports/MembershipInvitationRepository.java": {
@@ -732,9 +732,9 @@
     "semantic_hash": ""
   },
   "src/test/java/com/SaaS/Constructora/identity/InvitationIntegrationTest.java": {
-    "mtime": 1795525662.2993264,
-    "seen": 1795525945.5564206,
-    "ast_hash": "7f88665c6f9d567ff481df33cb41c2c3",
+    "mtime": 1795526326.9957697,
+    "seen": 1795889994.5066402,
+    "ast_hash": "d6755fbaeeb3133a46e39507def71589",
     "semantic_hash": ""
   },
   "src/test/java/com/SaaS/Constructora/identity/domain/MembershipInvitationTest.java": {
@@ -852,9 +852,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/documents/application/DocumentService.java": {
-    "mtime": 1795399171.2715654,
-    "seen": 1795525945.5560327,
-    "ast_hash": "506dd81bc4baa9e7b84ccd464ddd6383",
+    "mtime": 1795799557.9529927,
+    "seen": 1795889994.5061088,
+    "ast_hash": "e9862961fedffb8e627603f8df04bea6",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/documents/application/DownloadLink.java": {
@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/documents/application/ports/DocumentRepository.java": {
-    "mtime": 1795399149.291813,
-    "seen": 1795525945.5560372,
-    "ast_hash": "ae50c252cc3a632496e8cd3ebaa59298",
+    "mtime": 1795799089.5025263,
+    "seen": 1795889994.5061145,
+    "ast_hash": "60fe5e350bc03adfdb4277ee56d64d61",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/documents/application/ports/FileUpload.java": {
@@ -900,9 +900,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/documents/domain/DocumentVersion.java": {
-    "mtime": 1795398542.8453822,
-    "seen": 1795525945.556045,
-    "ast_hash": "bc202a45072b19028f397114d5642a6e",
+    "mtime": 1795799072.454808,
+    "seen": 1795889994.5061266,
+    "ast_hash": "904fdbcc5345537bbccdc85e45284fe9",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/documents/domain/FilePolicy.java": {
@@ -930,27 +930,27 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/documents/infrastructure/DocumentJpaRepository.java": {
-    "mtime": 1795398654.9943361,
-    "seen": 1795525945.5560527,
-    "ast_hash": "ddd51df5247335e6d1025d9e1038da7e",
+    "mtime": 1795796189.4650786,
+    "seen": 1795889994.5061378,
+    "ast_hash": "ee52631dc46b9c2c60afbde66ce4c69d",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/documents/infrastructure/DocumentRepositoryAdapter.java": {
-    "mtime": 1795399153.3277638,
-    "seen": 1795525945.5560544,
-    "ast_hash": "da8c2a0958f023b4b93f242f38c38ff9",
+    "mtime": 1795799669.6743705,
+    "seen": 1795889994.5061398,
+    "ast_hash": "b516ea31fb7e20bef29c476f0f2c975a",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/documents/infrastructure/DocumentVersionEntity.java": {
-    "mtime": 1795398654.986336,
-    "seen": 1795525945.5560558,
-    "ast_hash": "26d680939eea27c2197b2e2699378f6b",
+    "mtime": 1795799099.97435,
+    "seen": 1795889994.5061448,
+    "ast_hash": "736e33494f1577ca1fa5daffaa71c307",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/documents/infrastructure/DocumentVersionJpaRepository.java": {
-    "mtime": 1795398654.9943361,
-    "seen": 1795525945.5560575,
-    "ast_hash": "d7d9a08d692e21aec55d91bac6e1e1fe",
+    "mtime": 1795799122.1299703,
+    "seen": 1795889994.5061467,
+    "ast_hash": "cc4595cee9e755fcd2a2bf5c914d75eb",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/documents/infrastructure/S3ObjectStorageAdapter.java": {
@@ -972,9 +972,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/documents/interfaces/DocumentController.java": {
-    "mtime": 1795398666.6305187,
-    "seen": 1795525945.5560637,
-    "ast_hash": "6a1556bdf1fc5448dad15c1081dd6dca",
+    "mtime": 1795799236.8918595,
+    "seen": 1795889994.5061545,
+    "ast_hash": "bb42b96a157ed5ec085ae0911702d6e2",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/documents/interfaces/DocumentResponse.java": {
@@ -984,9 +984,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/documents/interfaces/DocumentVersionResponse.java": {
-    "mtime": 1795398666.6305187,
-    "seen": 1795525945.5560668,
-    "ast_hash": "e0a04b236428b5415f1c32af7ffd9b07",
+    "mtime": 1795799243.9877217,
+    "seen": 1795889994.506158,
+    "ast_hash": "dd62f7c19760dc21f635038816c77513",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/documents/interfaces/UploadDocumentRequest.java": {
@@ -1050,21 +1050,21 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/identity/infrastructure/ActiveUserProjection.java": {
-    "mtime": 1795389345.3266907,
-    "seen": 1795525945.5561519,
-    "ast_hash": "cdc60a377a5eb23e68c4b4974cb1ef75",
+    "mtime": 1795824929.5330176,
+    "seen": 1795889994.5062451,
+    "ast_hash": "739874696368f97d560ef875cc4dd397",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/personnel/application/InviteWorkerUseCase.java": {
-    "mtime": 1795385982.3588498,
-    "seen": 1795525945.5562139,
-    "ast_hash": "eb55f4696e1fd529306d4c6a716c56f8",
+    "mtime": 1795825098.882249,
+    "seen": 1795889994.5063214,
+    "ast_hash": "84bd3632edce49d71ebbe61f07fe86e3",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/personnel/application/PersonnelService.java": {
-    "mtime": 1795385982.35085,
-    "seen": 1795525945.5562153,
-    "ast_hash": "a8e418ced8c4bc28aae48be707e415ff",
+    "mtime": 1795825090.0302434,
+    "seen": 1795889994.5063229,
+    "ast_hash": "96e42b2fe8e0e89027a25286a1ae0e25",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/personnel/application/WorkerPositionService.java": {
@@ -1080,9 +1080,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/personnel/infrastructure/Worker.java": {
-    "mtime": 1795385982.4028487,
-    "seen": 1795525945.5562198,
-    "ast_hash": "50a324bb6c5c9bc2d399397bdc09abd1",
+    "mtime": 1795825063.7901914,
+    "seen": 1795889994.5063288,
+    "ast_hash": "e5a67884f62093cb425a28807b0a908d",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/personnel/infrastructure/WorkerPosition.java": {
@@ -1110,15 +1110,15 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/personnel/interfaces/CreateWorkerRequest.java": {
-    "mtime": 1795386007.7981827,
-    "seen": 1795525945.5562277,
-    "ast_hash": "62c2985c1759b3108e3e43bc41edb3f5",
+    "mtime": 1795825046.9781299,
+    "seen": 1795889994.5063381,
+    "ast_hash": "5f660bb01f1462ad9ca8f7b764246ec7",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/personnel/interfaces/InviteWorkerRequest.java": {
-    "mtime": 1795386007.7981827,
-    "seen": 1795525945.5562289,
-    "ast_hash": "c79d603a6360a49bfb4f95538616a055",
+    "mtime": 1795825046.9781299,
+    "seen": 1795889994.5063396,
+    "ast_hash": "295b0e1f9cbc277c3bf93fe5d6229dc2",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/personnel/interfaces/InviteWorkerResponse.java": {
@@ -1146,9 +1146,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/personnel/interfaces/WorkerResponse.java": {
-    "mtime": 1795386007.7981827,
-    "seen": 1795525945.5562365,
-    "ast_hash": "ec5272898d82a7290a9fee937a863328",
+    "mtime": 1795825053.402156,
+    "seen": 1795889994.5063486,
+    "ast_hash": "cffa1c9762b890dccf4f3c0a285295cd",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/application/MembershipRevocationListener.java": {
@@ -1170,15 +1170,15 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/application/ProjectService.java": {
-    "mtime": 1795398719.9554787,
-    "seen": 1795525945.5562427,
-    "ast_hash": "6aac577d104977aaead1d7d10e67893d",
+    "mtime": 1795814949.8806517,
+    "seen": 1795889994.5063572,
+    "ast_hash": "775f69bbbf6b7be2af52919527751768",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/application/ProjectStageService.java": {
-    "mtime": 1795385982.2468526,
-    "seen": 1795525945.556244,
-    "ast_hash": "74e405a3bcfdb9cd07f30b763c70e224",
+    "mtime": 1795828169.8898118,
+    "seen": 1795889994.506359,
+    "ast_hash": "bebaf4e67fb9a43011cf48df55423275",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/application/TaskAreaDetailsValidator.java": {
@@ -1188,9 +1188,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/application/TaskService.java": {
-    "mtime": 1795392232.977992,
-    "seen": 1795525945.556247,
-    "ast_hash": "abf289cef539475e5934b5b3438e0bb4",
+    "mtime": 1795826931.3324964,
+    "seen": 1795889994.5063627,
+    "ast_hash": "bde1ab0f68201123806bf28de9a54493",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/application/TaskStatusService.java": {
@@ -1200,15 +1200,15 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/application/ports/ProjectAssignmentRepository.java": {
-    "mtime": 1795389166.2015338,
-    "seen": 1795525945.55625,
-    "ast_hash": "8118e21603689a3c801bd627a6a813e5",
+    "mtime": 1795815988.2383926,
+    "seen": 1795889994.506368,
+    "ast_hash": "f80f5e053571dad22b1518ad8ab63522",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/application/ports/ProjectTenantPort.java": {
-    "mtime": 1795398714.9153805,
-    "seen": 1795525945.5562518,
-    "ast_hash": "c9c8e175bbed5d56a1954118f283b1aa",
+    "mtime": 1795800529.7579725,
+    "seen": 1795889994.50637,
+    "ast_hash": "a4449b78770084adebf9b5b06d4882d9",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/domain/AreaTipo.java": {
@@ -1296,9 +1296,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/infrastructure/Project.java": {
-    "mtime": 1795385982.314851,
-    "seen": 1795525945.5562742,
-    "ast_hash": "2e38cb60c6362037daa6f45fd903040d",
+    "mtime": 1795804345.340146,
+    "seen": 1795889994.506401,
+    "ast_hash": "6aa60875ceba745defbbcc392d2ff097",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/infrastructure/ProjectArea.java": {
@@ -1308,45 +1308,45 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/infrastructure/ProjectAreaRepository.java": {
-    "mtime": 1795385981.7588644,
-    "seen": 1795525945.556277,
-    "ast_hash": "52c4e00aa481861a644945c39d7a1ff1",
+    "mtime": 1795814956.3245387,
+    "seen": 1795889994.5064046,
+    "ast_hash": "517c71ec0f2ccb62de018de6caea86d6",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/infrastructure/ProjectAssignmentJpaRepository.java": {
-    "mtime": 1795389172.245766,
-    "seen": 1795525945.5562785,
-    "ast_hash": "915c19a430770d45930f3db7247b5175",
+    "mtime": 1795816007.5140533,
+    "seen": 1795889994.506406,
+    "ast_hash": "aa4791c934cafea867a38eca86833ef6",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/infrastructure/ProjectAssignmentRepositoryAdapter.java": {
-    "mtime": 1795389178.213991,
-    "seen": 1795525945.5562801,
-    "ast_hash": "e23b88d9e7f81425af26afe2bdb6e240",
+    "mtime": 1795815997.8422236,
+    "seen": 1795889994.5064082,
+    "ast_hash": "91b9c77ec5c40642921cdcbecfd05a37",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/infrastructure/ProjectRepository.java": {
-    "mtime": 1795389457.5484037,
-    "seen": 1795525945.5562816,
-    "ast_hash": "cc380b29d063b93927ab81d702ee021d",
+    "mtime": 1795814945.3327315,
+    "seen": 1795889994.5064127,
+    "ast_hash": "ebc418d6b6ac229306dbc692fd91227e",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/infrastructure/ProjectStage.java": {
-    "mtime": 1795385981.7588644,
-    "seen": 1795525945.556283,
-    "ast_hash": "4df41290c21d77fc907af5ee76eca990",
+    "mtime": 1795826924.0521994,
+    "seen": 1795889994.5064147,
+    "ast_hash": "1fadd24f196579f2d57ec8f85e534b2c",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/infrastructure/ProjectStageRepository.java": {
-    "mtime": 1795385981.7588644,
-    "seen": 1795525945.5562844,
-    "ast_hash": "8e48f1f84f8a5fed133ebad45f5f611f",
+    "mtime": 1795814956.3245387,
+    "seen": 1795889994.506416,
+    "ast_hash": "51c0f5729c40e354d03a1275c02695f3",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/infrastructure/Task.java": {
-    "mtime": 1795392146.672158,
-    "seen": 1795525945.556286,
-    "ast_hash": "5cb03452ff7dc08c387f441d2a7d85d4",
+    "mtime": 1795825547.9247792,
+    "seen": 1795889994.506418,
+    "ast_hash": "d3aba3e2b12dd224c0a2f759a8554572",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/infrastructure/TaskAreaDetails.java": {
@@ -1356,9 +1356,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/infrastructure/TaskRepository.java": {
-    "mtime": 1795385981.7588644,
-    "seen": 1795525945.556289,
-    "ast_hash": "39dd785a44bda7b4f97b9f7e4f91017f",
+    "mtime": 1795815983.1744819,
+    "seen": 1795889994.5064213,
+    "ast_hash": "c6845821a610bbb19f985e581cdb1fca",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/infrastructure/TaskStatus.java": {
@@ -1368,9 +1368,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/infrastructure/TaskStatusRepository.java": {
-    "mtime": 1795385981.7588644,
-    "seen": 1795525945.5562918,
-    "ast_hash": "9ff5c2a6e36b29ccd3072fe6dc4f40a4",
+    "mtime": 1795814956.3245387,
+    "seen": 1795889994.5064247,
+    "ast_hash": "64a758d107780d86a46cd451d7507ad4",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/interfaces/AreaDetailsRequest.java": {
@@ -1404,15 +1404,15 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/interfaces/CreateProjectStageRequest.java": {
-    "mtime": 1795386007.7981827,
-    "seen": 1795525945.5563006,
-    "ast_hash": "d224398a7674b28033fd01b639bbc352",
+    "mtime": 1795826931.3084955,
+    "seen": 1795889994.5064359,
+    "ast_hash": "b45608a3b11a3ca8a69c4b02f1d7aca2",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/interfaces/CreateTaskRequest.java": {
-    "mtime": 1795392195.3909357,
-    "seen": 1795525945.5563018,
-    "ast_hash": "cee06b0f2f855c5eb0ffd0212ee57cf8",
+    "mtime": 1795807639.0065415,
+    "seen": 1795889994.5064373,
+    "ast_hash": "cac8ad0ca29fccfbf4b81583df3a01ad",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/interfaces/CreateTaskStatusRequest.java": {
@@ -1452,9 +1452,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/interfaces/ProjectResponse.java": {
-    "mtime": 1795386007.7941828,
-    "seen": 1795525945.556312,
-    "ast_hash": "9c746149f40c69cb2482d81b3e5f9f0f",
+    "mtime": 1795804350.3360348,
+    "seen": 1795889994.506458,
+    "ast_hash": "3e97506d9785418084246f1d821a6f40",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/interfaces/ProjectStageController.java": {
@@ -1464,9 +1464,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/interfaces/ProjectStageResponse.java": {
-    "mtime": 1795386007.786183,
-    "seen": 1795525945.5563152,
-    "ast_hash": "19c047ac854f8e1c27982bf23093ece7",
+    "mtime": 1795826931.3084955,
+    "seen": 1795889994.5064635,
+    "ast_hash": "3639d2fe0d0e16991947a2e4d8e0b0cc",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/interfaces/TaskController.java": {
@@ -1476,9 +1476,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/interfaces/TaskResponse.java": {
-    "mtime": 1795392201.234789,
-    "seen": 1795525945.556318,
-    "ast_hash": "03582ce7c336b0e3439b0b9e2f424c4a",
+    "mtime": 1795807639.022541,
+    "seen": 1795889994.50647,
+    "ast_hash": "79d8b69e0de18edc216b74d15f0b353e",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/interfaces/TaskStatusController.java": {
@@ -1512,9 +1512,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/interfaces/UpdateProjectStageRequest.java": {
-    "mtime": 1795386007.7941828,
-    "seen": 1795525945.5563269,
-    "ast_hash": "e0cb3ec01fa4169eb36284031d893017",
+    "mtime": 1795826931.3084955,
+    "seen": 1795889994.5064824,
+    "ast_hash": "e32279503dcdb29e4a24d352fc5b74bf",
     "semantic_hash": ""
   },
   "src/main/java/com/SaaS/Constructora/projects/interfaces/UpdateTaskStatusRequest.java": {
@@ -1626,15 +1626,15 @@
     "semantic_hash": ""
   },
   "src/test/java/com/SaaS/Constructora/documents/DocumentIntegrationTest.java": {
-    "mtime": 1795398946.5692961,
-    "seen": 1795525945.556414,
-    "ast_hash": "dbc3e036599042383178b50c1f5849f9",
+    "mtime": 1795799533.4175556,
+    "seen": 1795889994.5066335,
+    "ast_hash": "8997b71699b1391ef80de7766d82c088",
     "semantic_hash": ""
   },
   "src/test/java/com/SaaS/Constructora/documents/DocumentServiceTest.java": {
-    "mtime": 1795399175.1155274,
-    "seen": 1795525945.5564156,
-    "ast_hash": "3b31790208774d423992a92145e414ae",
+    "mtime": 1795799388.0647736,
+    "seen": 1795889994.506635,
+    "ast_hash": "8450a971cf138d4715ac7ed5e82f60f2",
     "semantic_hash": ""
   },
   "src/test/java/com/SaaS/Constructora/documents/FilePolicyTest.java": {
@@ -1680,15 +1680,15 @@
     "semantic_hash": ""
   },
   "src/test/java/com/SaaS/Constructora/projects/TaskIntegrationTest.java": {
-    "mtime": 1795392449.0085607,
-    "seen": 1795525945.5564566,
-    "ast_hash": "9c3d48dad99d75710d2fccecdae9daf0",
+    "mtime": 1795816172.5711474,
+    "seen": 1795889994.5066805,
+    "ast_hash": "5997c502f0108e976279b2ded930427d",
     "semantic_hash": ""
   },
   "src/test/java/com/SaaS/Constructora/projects/TaskServiceTest.java": {
-    "mtime": 1795392387.9420972,
-    "seen": 1795525945.556458,
-    "ast_hash": "02dfd931b6df8012967f12d15583ce39",
+    "mtime": 1795816156.3314333,
+    "seen": 1795889994.5066824,
+    "ast_hash": "79427282979c185dd21ed3ff811f2af5",
     "semantic_hash": ""
   },
   "src/test/java/com/SaaS/Constructora/projects/TaskStatusServiceTest.java": {
@@ -1701,6 +1701,426 @@
     "mtime": 1795361491.5484116,
     "seen": 1795525945.5564644,
     "ast_hash": "ca52630f983c6258b1d2004954617a2e",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/documents/application/ports/DocumentTenantPort.java": {
+    "mtime": 1795796189.4570785,
+    "seen": 1795889994.506117,
+    "ast_hash": "ed6d9ebb5c910fa1d93a8bb2509ababf",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/documents/domain/DocumentVersionChange.java": {
+    "mtime": 1795799081.0546665,
+    "seen": 1795889994.506128,
+    "ast_hash": "5ec33005810b4b40ab2256cb2a67925e",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/documents/infrastructure/DocumentVersionChangeEntity.java": {
+    "mtime": 1795799115.902078,
+    "seen": 1795889994.5061412,
+    "ast_hash": "9fd98600854dc5569ce282e1864f2d39",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/documents/infrastructure/DocumentVersionChangeJpaRepository.java": {
+    "mtime": 1795799130.4458253,
+    "seen": 1795889994.506143,
+    "ast_hash": "128b0fe1fc08f8b64be96e39934cf072",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/identity/application/AccountProfile.java": {
+    "mtime": 1795825008.9779055,
+    "seen": 1795889994.506166,
+    "ast_hash": "7db3ef5ebce3eb9d1c0cf1c6e47ee6b6",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/identity/application/AccountProfileUseCase.java": {
+    "mtime": 1795825008.9779055,
+    "seen": 1795889994.5061677,
+    "ast_hash": "82f605646c3281d566231e1998455437",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/identity/application/SiteLogManagementPermissionService.java": {
+    "mtime": 1795800501.838114,
+    "seen": 1795889994.5062037,
+    "ast_hash": "8539e499c17d3e624935343422c7186e",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/identity/application/ports/UserQueryPort.java": {
+    "mtime": 1795800506.4340925,
+    "seen": 1795889994.5062275,
+    "ast_hash": "5192a6c8c2f3c68e4003c5c9cdf33270",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/identity/interfaces/AccountController.java": {
+    "mtime": 1795825024.9220145,
+    "seen": 1795889994.5062869,
+    "ast_hash": "3fa9004b9cbe3e10493d618a88208462",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/identity/interfaces/dto/AccountProfileResponse.java": {
+    "mtime": 1795824992.9737737,
+    "seen": 1795889994.5062945,
+    "ast_hash": "3145ca950a5e7c855051f7939f4629cf",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/identity/interfaces/dto/CompanyResponse.java": {
+    "mtime": 1795824992.9737737,
+    "seen": 1795889994.5062964,
+    "ast_hash": "09261e62c721cb4c31b75b2a6734f353",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/identity/interfaces/dto/UpdateAccountProfileRequest.java": {
+    "mtime": 1795824992.9737737,
+    "seen": 1795889994.5063162,
+    "ast_hash": "b4277f1cc56597204c111ba9229c1cb4",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/identity/interfaces/dto/UpdateCompanyRequest.java": {
+    "mtime": 1795824992.9737737,
+    "seen": 1795889994.5063179,
+    "ast_hash": "ffc1a3e34c316e55bf248b244fdbd12f",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/projects/application/ProjectProgressService.java": {
+    "mtime": 1795804908.0750012,
+    "seen": 1795889994.5063558,
+    "ast_hash": "2c993a13e3322d436ac659fee6beb5fc",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/projects/domain/ProjectPhoto.java": {
+    "mtime": 1795794901.173842,
+    "seen": 1795889994.5063884,
+    "ast_hash": "71fa9dc6d1031fac2cda13b16b87453f",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/projects/domain/StageColor.java": {
+    "mtime": 1795826905.49941,
+    "seen": 1795889994.5063956,
+    "ast_hash": "b4bbf308396df7436bfe33e530717ccc",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/projects/infrastructure/ProjectPhotoEntity.java": {
+    "mtime": 1795794901.173842,
+    "seen": 1795889994.5064096,
+    "ast_hash": "dfcae820fee14373fae0610f4955b17f",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/projects/infrastructure/ProjectPhotoRepository.java": {
+    "mtime": 1795794901.173842,
+    "seen": 1795889994.5064113,
+    "ast_hash": "34a145084f8c631d7dd89f3e686752ea",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/projects/interfaces/MoveTaskRequest.java": {
+    "mtime": 1795816050.7972913,
+    "seen": 1795889994.5064406,
+    "ast_hash": "a2a42618467f72814bb0f40c67622a38",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/projects/interfaces/ProjectPhotoController.java": {
+    "mtime": 1795794962.433609,
+    "seen": 1795889994.5064511,
+    "ast_hash": "ab26db3f2d7a94f0fce5d39a1c75422e",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/projects/interfaces/ProjectPhotoResponse.java": {
+    "mtime": 1795794962.433609,
+    "seen": 1795889994.506453,
+    "ast_hash": "eefad51b1805ae1db9a7905fe00953a3",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/projects/interfaces/ProjectProgressController.java": {
+    "mtime": 1795804378.703632,
+    "seen": 1795889994.5064545,
+    "ast_hash": "c8643e0ec467e7c551247fd4b1937a0d",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/projects/interfaces/ProjectProgressResponse.java": {
+    "mtime": 1795804364.4958525,
+    "seen": 1795889994.5064564,
+    "ast_hash": "f38fa65854276b5fb19058da9b9a20ee",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/projects/interfaces/ProjectStageColorsController.java": {
+    "mtime": 1795828185.3654737,
+    "seen": 1795889994.5064597,
+    "ast_hash": "524666d7c5a3b982860500df7f2ac2f4",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/projects/interfaces/TaskBoardController.java": {
+    "mtime": 1795825575.048184,
+    "seen": 1795889994.506465,
+    "ast_hash": "bb527f0edbd186e4006e1f3bce9aeae5",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/projects/interfaces/TaskBoardResponse.java": {
+    "mtime": 1795826936.1246881,
+    "seen": 1795889994.5064664,
+    "ast_hash": "90dafca252ddc0fbf00d889372a94b45",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/projects/interfaces/UpdateProjectProgressRequest.java": {
+    "mtime": 1795804359.7519171,
+    "seen": 1795889994.5064788,
+    "ast_hash": "3d89a3e40a548d509f824e79305085e6",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/projects/interfaces/UpdateStageColorsRequest.java": {
+    "mtime": 1795828152.598186,
+    "seen": 1795889994.506484,
+    "ast_hash": "cc6b4fcae59defd1c6f35fe00fd5f061",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/realtime/application/ProjectChangeEventRelay.java": {
+    "mtime": 1795805621.214269,
+    "seen": 1795889994.5064876,
+    "ast_hash": "546272923598c126e536df98dff7955c",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/realtime/infrastructure/RealtimeSubscriptionRegistry.java": {
+    "mtime": 1795823573.7851253,
+    "seen": 1795889994.506489,
+    "ast_hash": "97155e27dc60661c1bbf465b5ca518f1",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/realtime/interfaces/ProjectEventsController.java": {
+    "mtime": 1795804506.373247,
+    "seen": 1795889994.5064907,
+    "ast_hash": "d7b9d4a9c8ff8f7cf144cfd67ed8991b",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/shared/events/ProjectChanged.java": {
+    "mtime": 1795804355.4559708,
+    "seen": 1795889994.506503,
+    "ast_hash": "3a03be6b1e98b9d1557eea70130245d4",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/sitelog/application/SiteLogRecordService.java": {
+    "mtime": 1795804473.8617647,
+    "seen": 1795889994.506532,
+    "ast_hash": "932bee2a4434a81b0510ed40d8b69f2f",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/sitelog/application/SiteLogService.java": {
+    "mtime": 1795804486.9975445,
+    "seen": 1795889994.5065331,
+    "ast_hash": "f911d8196ce1d53ee7dd99820bc5c9a5",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/sitelog/application/ports/SiteLogRecordRepository.java": {
+    "mtime": 1795800564.025764,
+    "seen": 1795889994.5065348,
+    "ast_hash": "54150a5d925cb149ac2c922f15a0c648",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/sitelog/application/ports/SiteLogRepository.java": {
+    "mtime": 1795796226.7770288,
+    "seen": 1795889994.5065365,
+    "ast_hash": "6dff1bddcfe8fd8a8062738a99de8254",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/sitelog/domain/SiteLogEntry.java": {
+    "mtime": 1795796226.7770288,
+    "seen": 1795889994.506538,
+    "ast_hash": "07cabba411e5b4c38d712776235c9991",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/sitelog/domain/SiteLogRecord.java": {
+    "mtime": 1795800558.801798,
+    "seen": 1795889994.5065396,
+    "ast_hash": "ba3c7ff6f77a6affc4bc3b47eb04c0d1",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/sitelog/domain/SiteLogStatus.java": {
+    "mtime": 1795800552.9698353,
+    "seen": 1795889994.5065408,
+    "ast_hash": "6a49101f37e851a291d4e88ac2c150a6",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/sitelog/domain/SiteLogType.java": {
+    "mtime": 1795800548.4378633,
+    "seen": 1795889994.5065424,
+    "ast_hash": "7baa5e49a52f8156b0fe51e1599dc5d4",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/sitelog/infrastructure/SiteLogEntryEntity.java": {
+    "mtime": 1795796226.785029,
+    "seen": 1795889994.5065439,
+    "ast_hash": "32b625dfbf4cc98ea05d041545618fd9",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/sitelog/infrastructure/SiteLogEntryJpaRepository.java": {
+    "mtime": 1795796226.785029,
+    "seen": 1795889994.5065453,
+    "ast_hash": "0767d39cff907de1e6f5f470ccf0c53c",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/sitelog/infrastructure/SiteLogRecordEntity.java": {
+    "mtime": 1795800570.6457195,
+    "seen": 1795889994.506547,
+    "ast_hash": "673e64dca2bc6bf3070f1b487e43eca6",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/sitelog/infrastructure/SiteLogRecordJpaRepository.java": {
+    "mtime": 1795800582.5056365,
+    "seen": 1795889994.5065484,
+    "ast_hash": "8fbd7e96250e389f4132b1fbe4018cb8",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/sitelog/infrastructure/SiteLogRecordRepositoryAdapter.java": {
+    "mtime": 1795800595.3655417,
+    "seen": 1795889994.5065498,
+    "ast_hash": "39462037bcc67041148fe8688f019358",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/sitelog/infrastructure/SiteLogRepositoryAdapter.java": {
+    "mtime": 1795796226.785029,
+    "seen": 1795889994.5065513,
+    "ast_hash": "5a7248853d6449d8228a046a1b4cc1fd",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/sitelog/interfaces/AssociateDocumentRequest.java": {
+    "mtime": 1795796238.5409932,
+    "seen": 1795889994.5065525,
+    "ast_hash": "eda3fa7d408dbc0cf7d913e2ea13a9db",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/sitelog/interfaces/SiteLogController.java": {
+    "mtime": 1795796238.552993,
+    "seen": 1795889994.5065541,
+    "ast_hash": "b72439a64ccaf434d0bc2c1c9699837f",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/sitelog/interfaces/SiteLogEntryResponse.java": {
+    "mtime": 1795796238.552993,
+    "seen": 1795889994.5065556,
+    "ast_hash": "7eb3b73da375ac7fee1eaff28526c462",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/sitelog/interfaces/SiteLogRecordController.java": {
+    "mtime": 1795800629.0532713,
+    "seen": 1795889994.5065575,
+    "ast_hash": "4c7a536ff22458274504781e45b51d70",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/sitelog/interfaces/SiteLogRecordRequest.java": {
+    "mtime": 1795800603.40948,
+    "seen": 1795889994.5065591,
+    "ast_hash": "54fddd5dc6311977ce40a7a91b672511",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/SaaS/Constructora/sitelog/interfaces/SiteLogRecordResponse.java": {
+    "mtime": 1795800608.4014409,
+    "seen": 1795889994.5065606,
+    "ast_hash": "84055a127933d8bf9e00a9a4b87dbd4b",
+    "semantic_hash": ""
+  },
+  "src/main/resources/db/migration/V28__create_project_photos.sql": {
+    "mtime": 1795794901.1778417,
+    "seen": 1795889994.5065966,
+    "ast_hash": "344b9b960142a2d70592c695a0f8ed35",
+    "semantic_hash": ""
+  },
+  "src/main/resources/db/migration/V29__create_site_log.sql": {
+    "mtime": 1795796238.556993,
+    "seen": 1795889994.5065985,
+    "ast_hash": "f2dd19ac64610650ba9869a0ff982926",
+    "semantic_hash": ""
+  },
+  "src/main/resources/db/migration/V30__document_version_overwrite_and_retention.sql": {
+    "mtime": 1795799261.2193842,
+    "seen": 1795889994.5066018,
+    "ast_hash": "3e0626f2b4a25d5639ebf2ae036b6943",
+    "semantic_hash": ""
+  },
+  "src/main/resources/db/migration/V31__create_site_log_records.sql": {
+    "mtime": 1795800466.8302531,
+    "seen": 1795889994.5066032,
+    "ast_hash": "282f3b2d9fcf8f16ef99f21bcf7b892e",
+    "semantic_hash": ""
+  },
+  "src/main/resources/db/migration/V32__add_site_log_management_permission_to_memberships.sql": {
+    "mtime": 1795800472.066235,
+    "seen": 1795889994.506605,
+    "ast_hash": "be58390b5a8481d9d7d32b159479a247",
+    "semantic_hash": ""
+  },
+  "src/main/resources/db/migration/V33__add_project_current_stage.sql": {
+    "mtime": 1795804331.7004511,
+    "seen": 1795889994.5066063,
+    "ast_hash": "46a6ed48ffd753a8a187978639ae0321",
+    "semantic_hash": ""
+  },
+  "src/main/resources/db/migration/V34__link_tasks_to_stages.sql": {
+    "mtime": 1795807631.4026783,
+    "seen": 1795889994.5066135,
+    "ast_hash": "5483f118fdee6c8be752c70836943e7e",
+    "semantic_hash": ""
+  },
+  "src/main/resources/db/migration/V35__account_profile_and_tenant_owner.sql": {
+    "mtime": 1795824853.295561,
+    "seen": 1795889994.506615,
+    "ast_hash": "af5361e1d7448e0e8150241643e782e6",
+    "semantic_hash": ""
+  },
+  "src/main/resources/db/migration/V36__add_project_stage_color.sql": {
+    "mtime": 1795826905.49941,
+    "seen": 1795889994.5066164,
+    "ast_hash": "768a78ec8412aec9467e9bc5ace9b525",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/SaaS/Constructora/projects/ProjectProgressIntegrationTest.java": {
+    "mtime": 1795805432.4417496,
+    "seen": 1795889994.5066702,
+    "ast_hash": "e0030ff45dbb478e099b12684e9d495c",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/SaaS/Constructora/realtime/application/ProjectChangeEventRelayTest.java": {
+    "mtime": 1795805630.218103,
+    "seen": 1795889994.5066857,
+    "ast_hash": "3ed262ea4a8d78d60d6aa942d85305c2",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/SaaS/Constructora/realtime/infrastructure/RealtimeSubscriptionRegistryTest.java": {
+    "mtime": 1795823694.253008,
+    "seen": 1795889994.5066872,
+    "ast_hash": "10d83aada411e944fe394ea857fab7cf",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/SaaS/Constructora/shared/api/GlobalExceptionHandlerTest.java": {
+    "mtime": 1795824135.4834852,
+    "seen": 1795889994.5066888,
+    "ast_hash": "64867788db8255cf7571239491074c4c",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/SaaS/Constructora/shared/security/MembershipValidationFilterDatabaseTest.java": {
+    "mtime": 1795823808.7130609,
+    "seen": 1795889994.5066924,
+    "ast_hash": "dd71a22d34c6e0e518f6ad16770d8e42",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/SaaS/Constructora/sitelog/SiteLogIntegrationTest.java": {
+    "mtime": 1795796272.7928374,
+    "seen": 1795889994.5066974,
+    "ast_hash": "43398e42efa3113b191c16f40f7fed9c",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/SaaS/Constructora/sitelog/SiteLogRecordIntegrationTest.java": {
+    "mtime": 1795800801.3674498,
+    "seen": 1795889994.506699,
+    "ast_hash": "a21b816ca2fdddf63373d6685ba2866c",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/SaaS/Constructora/sitelog/SiteLogRecordServiceTest.java": {
+    "mtime": 1795804551.6924653,
+    "seen": 1795889994.5067005,
+    "ast_hash": "28132aeff5b3651735dd183af25ecd52",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/SaaS/Constructora/sitelog/SiteLogServiceTest.java": {
+    "mtime": 1795804533.6847868,
+    "seen": 1795889994.5067022,
+    "ast_hash": "a867d698d0b62e3646a78a3a7e35ab9b",
     "semantic_hash": ""
   }
 }
