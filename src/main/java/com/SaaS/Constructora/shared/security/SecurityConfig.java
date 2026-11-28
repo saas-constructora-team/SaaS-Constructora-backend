@@ -4,6 +4,7 @@ import com.SaaS.Constructora.shared.api.ApiError;
 import com.SaaS.Constructora.identity.application.ports.MembershipRepository;
 import tools.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityManager;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -14,6 +15,12 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * Seguridad HTTP del monolito modular.
@@ -32,9 +39,43 @@ public class SecurityConfig {
         this.entityManager = entityManager;
     }
 
+    /**
+     * CORS se configura en la cadena de seguridad (no solo en MVC) para que
+     * TAMBIÉN las respuestas 401/403 generadas por Spring Security lleven las
+     * cabeceras de acceso: si no, el navegador las reporta como error CORS y
+     * el frontend no puede detectar una sesión expirada.
+     *
+     * <p>No se usa {@code allowCredentials}: la autenticación es Bearer JWT en
+     * la cabecera {@code Authorization}, no cookies. Habilitarlo sin necesidad
+     * ampliaría la superficie de ataque.
+     */
+    @Bean
+    CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.cors.allowed-origins:http://localhost:4200}") String allowedOrigins) {
+        List<String> origins = Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim)
+                .filter(origin -> !origin.isEmpty())
+                .toList();
+
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOrigins(origins);
+        configuration.setAllowedMethods(
+                List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
+        configuration.setAllowCredentials(false);
+        // El header Authorization hace que cada petición sea "no simple" y
+        // provoque un preflight; se cachea 24 h para no repetirlo.
+        configuration.setMaxAge(86400L);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
+
     @Bean
     SecurityFilterChain apiSecurity(HttpSecurity http, ObjectMapper objectMapper) throws Exception {
         http
+            .cors(Customizer.withDefaults())
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
