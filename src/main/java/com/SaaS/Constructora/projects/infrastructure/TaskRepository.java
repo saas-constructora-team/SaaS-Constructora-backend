@@ -16,6 +16,9 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
     List<Task> findByTenantIdAndProjectIdIn(
             UUID tenantId, Collection<UUID> projectIds, Pageable pageable);
 
+    /** Lectura sin paginar para agregaciones; el servicio resuelve primero la visibilidad. */
+    List<Task> findByTenantIdAndProjectIdIn(UUID tenantId, Collection<UUID> projectIds);
+
     /** Tarea por ID siempre dentro del tenant del usuario autenticado. */
     Optional<Task> findByIdAndTenantId(UUID id, UUID tenantId);
 
