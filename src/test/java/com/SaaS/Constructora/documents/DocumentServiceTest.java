@@ -95,18 +95,6 @@ class DocumentServiceTest {
     }
 
     @Test
-    void workerNoPuedeCargarDocumentos() {
-        TenantContext.setCurrentRole(Role.WORKER);
-
-        ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> service.upload(tenantId, userId, projectId,
-                        new UploadDocumentCommand("Planta", AssetKind.IMAGE, "v1.0"), pngUpload()));
-
-        assertEquals(HttpStatus.FORBIDDEN.value(), error.getStatusCode().value());
-        verifyNoInteractions(storage);
-    }
-
-    @Test
     void memberNoAsignadoNoPuedeCargar() {
         TenantContext.setCurrentRole(Role.MEMBER);
 
@@ -193,18 +181,6 @@ class DocumentServiceTest {
         verify(storage).store(startsWith("tenants/" + tenantId), any(InputStream.class),
                 eq((long) PNG.length), eq("image/png"));
         verify(events).publishEvent(any(DocumentVersionUploaded.class));
-    }
-
-    @Test
-    void workerNoPuedeSobrescribir() {
-        TenantContext.setCurrentRole(Role.WORKER);
-
-        ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> service.overwrite(tenantId, userId, projectId,
-                        UUID.randomUUID(), pngUpload()));
-
-        assertEquals(HttpStatus.FORBIDDEN.value(), error.getStatusCode().value());
-        verifyNoInteractions(storage);
     }
 
     @Test

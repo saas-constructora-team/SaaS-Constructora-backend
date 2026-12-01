@@ -1,5 +1,4 @@
 package com.SaaS.Constructora.projects.interfaces;
-import com.SaaS.Constructora.projects.domain.BudgetRange;
 import com.SaaS.Constructora.projects.domain.LotOwnership;
 import com.SaaS.Constructora.projects.domain.ProjectStatus;
 import com.SaaS.Constructora.projects.domain.ProjectType;
@@ -24,7 +23,7 @@ public record ProjectResponse(
         Integer occupantCount,
         String requiredSpaces,
         String styleReferences,
-        BudgetRange budgetRange,
+        BigDecimal estimatedBudgetThousands,
         LocalDate estimatedStartDate,
         LocalDate estimatedDeliveryDate,
         LotOwnership lotOwnership,
@@ -41,7 +40,7 @@ public record ProjectResponse(
                 p.getId(), p.getTenantId(), p.getName(), p.getClientName(), p.getLocation(),
                 p.getContactEmail(), p.getContactPhone(), p.getProjectType(), p.getPropertyUse(),
                 p.getEstimatedArea(), p.getOccupantCount(), p.getRequiredSpaces(),
-                p.getStyleReferences(), p.getBudgetRange(), p.getEstimatedStartDate(),
+                p.getStyleReferences(), p.getEstimatedBudgetThousands(), p.getEstimatedStartDate(),
                 p.getEstimatedDeliveryDate(), p.getLotOwnership(), p.isHasDeeds(),
                 p.isHasTopographicSurvey(), p.isHasPreviousPlans(), p.isHasSitePhotos(),
                 p.getStatus(), p.getCreatedAt(), p.getCurrentStageId());

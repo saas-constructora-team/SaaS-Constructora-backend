@@ -91,13 +91,16 @@ public class ResendInvitationUseCase {
                         HttpStatus.NOT_FOUND, "Empresa no encontrada"));
 
         LocalDateTime now = LocalDateTime.now();
+        UUID projectId = invitationRepository.findLatestByMembershipId(membershipId)
+                .map(MembershipInvitation::getProjectId)
+                .orElse(null);
         invitationRepository.invalidateActiveForMembership(membershipId);
 
         String rawToken = randomUrlSafeToken();
         LocalDateTime expiresAt = now.plusHours(ttlHours);
         invitationRepository.save(new MembershipInvitation(
                 UUID.randomUUID(), membershipId, tenantId, user.getEmail(), actorId,
-                tokenHasher.hash(rawToken), expiresAt, null, false, now));
+                projectId, tokenHasher.hash(rawToken), expiresAt, null, false, now));
 
         String inviteLink = baseUrl + "/invitations/accept?token=" + rawToken;
         EmailSendResult emailResult = emailSender.sendInvitationEmail(user.getEmail(), user.getFullName(), tenant.getName(),

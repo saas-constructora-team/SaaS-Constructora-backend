@@ -11,6 +11,9 @@ public interface MembershipInvitationRepository {
 
     Optional<MembershipInvitation> findByTokenHash(String tokenHash);
 
+    /** Última invitación emitida para una membresía, usada al reenviar. */
+    Optional<MembershipInvitation> findLatestByMembershipId(UUID membershipId);
+
     /** Marca como usadas las invitaciones vigentes previas de una membresía. */
     void invalidateActiveForMembership(UUID membershipId);
 }

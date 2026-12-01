@@ -20,10 +20,16 @@ class MembershipInvitationRepositoryAdapter implements MembershipInvitationRepos
     public MembershipInvitation save(MembershipInvitation invitation) {
         MembershipInvitationJpaEntity saved = repository.save(new MembershipInvitationJpaEntity(
                 invitation.getId(), invitation.getMembershipId(), invitation.getTenantId(),
-                invitation.getEmail(), invitation.getInvitedByUserId(), invitation.getTokenHash(),
-                invitation.getExpiresAt(), invitation.getAcceptedAt(), invitation.isUsed(),
-                invitation.getCreatedAt()));
+                invitation.getEmail(), invitation.getInvitedByUserId(), invitation.getProjectId(),
+                invitation.getTokenHash(), invitation.getExpiresAt(), invitation.getAcceptedAt(),
+                invitation.isUsed(), invitation.getCreatedAt()));
         return toDomain(saved);
+    }
+
+    @Override
+    public Optional<MembershipInvitation> findLatestByMembershipId(UUID membershipId) {
+        return repository.findFirstByMembershipIdOrderByCreatedAtDesc(membershipId)
+                .map(MembershipInvitationRepositoryAdapter::toDomain);
     }
 
     @Override
@@ -42,7 +48,7 @@ class MembershipInvitationRepositoryAdapter implements MembershipInvitationRepos
 
     private static MembershipInvitation toDomain(MembershipInvitationJpaEntity e) {
         return new MembershipInvitation(e.getId(), e.getMembershipId(), e.getTenantId(),
-                e.getEmail(), e.getInvitedByUserId(), e.getTokenHash(), e.getExpiresAt(),
-                e.getAcceptedAt(), e.isUsed(), e.getCreatedAt());
+                e.getEmail(), e.getInvitedByUserId(), e.getProjectId(), e.getTokenHash(),
+                e.getExpiresAt(), e.getAcceptedAt(), e.isUsed(), e.getCreatedAt());
     }
 }

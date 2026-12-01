@@ -78,7 +78,7 @@ class ProjectTenantIntegrationTest {
                   "occupantCount": 4,
                   "requiredSpaces": "4 habitaciones, 3 baños, estacionamiento y estudio",
                   "styleReferences": "Moderno y minimalista. https://pin.it/referencia",
-                  "budgetRange": "FROM_100M_TO_250M",
+                  "estimatedBudgetThousands": 175000,
                   "estimatedStartDate": "2027-01-15",
                   "estimatedDeliveryDate": "2027-12-20",
                   "lotOwnership": "OWNED",
@@ -101,7 +101,7 @@ class ProjectTenantIntegrationTest {
                 .andExpect(jsonPath("$.estimatedArea").value(145.50))
                 .andExpect(jsonPath("$.occupantCount").value(4))
                 .andExpect(jsonPath("$.requiredSpaces").value("4 habitaciones, 3 baños, estacionamiento y estudio"))
-                .andExpect(jsonPath("$.budgetRange").value("FROM_100M_TO_250M"))
+                .andExpect(jsonPath("$.estimatedBudgetThousands").value(175000))
                 .andExpect(jsonPath("$.estimatedStartDate").value("2027-01-15"))
                 .andExpect(jsonPath("$.estimatedDeliveryDate").value("2027-12-20"))
                 .andExpect(jsonPath("$.lotOwnership").value("OWNED"))

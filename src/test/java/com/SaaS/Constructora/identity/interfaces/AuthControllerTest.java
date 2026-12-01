@@ -360,7 +360,7 @@ class AuthControllerTest {
         LocalDateTime now = LocalDateTime.now();
         User user = new User(userId, "obrero@demo.com", "Obrero Demo", "hash", true, now);
         Membership membership = new Membership(
-                UUID.randomUUID(), userId, tenantId, Role.WORKER, true, now);
+                UUID.randomUUID(), userId, tenantId, Role.MEMBER, true, now);
         when(acceptInvitationUseCase.accept(any()))
                 .thenReturn(new AuthenticationResult("jwt-token", 3600, user, membership));
 
@@ -370,7 +370,7 @@ class AuthControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accessToken").value("jwt-token"))
                 .andExpect(jsonPath("$.user.email").value("obrero@demo.com"))
-                .andExpect(jsonPath("$.user.role").value("WORKER"));
+                .andExpect(jsonPath("$.user.role").value("MEMBER"));
     }
 
     @Test

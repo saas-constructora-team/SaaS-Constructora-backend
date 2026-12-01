@@ -113,12 +113,12 @@ public class PersonnelService {
         );
         user = userRepository.save(user);
 
-        // Crear la membresía del worker en el tenant con rol WORKER (mínimos)
+        // Crear la membresía del trabajador en el tenant con rol MEMBER (mínimos)
         Membership membership = new Membership(
                 UUID.randomUUID(),      // membership id
                 user.getId(),           // userId
                 tenantId,               // tenantId
-                Role.WORKER,            // role: mínimo para login y permisos restrictivos
+                Role.MEMBER,            // rol de empresa: miembro (no administrador)
                 true,                   // active
                 false,                  // personnelCreationAllowed: false por defecto
                 LocalDateTime.now()     // createdAt

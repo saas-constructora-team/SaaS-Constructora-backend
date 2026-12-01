@@ -111,7 +111,7 @@ class UserController {
                 permissionManagementUseCase.disableTaskCreation(user.tenantId(), userId));
     }
 
-    /** Habilita a un WORKER o MEMBER para editar/eliminar entradas de la bitácora. */
+    /** Habilita a un MEMBER para editar/eliminar entradas de la bitácora. */
     @PostMapping("/{userId}/site-log-management/enable")
     UserResponse enableSiteLogManagement(@CurrentUser AuthenticatedUser user,
                                          @PathVariable UUID userId) {

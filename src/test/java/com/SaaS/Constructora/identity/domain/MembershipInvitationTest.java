@@ -15,7 +15,7 @@ class MembershipInvitationTest {
     private static MembershipInvitation invitation(LocalDateTime expiresAt,
                                                    LocalDateTime acceptedAt, boolean used) {
         return new MembershipInvitation(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(),
-                "obrero@demo.com", UUID.randomUUID(), "hash", expiresAt, acceptedAt, used, NOW);
+                "obrero@demo.com", UUID.randomUUID(), null, "hash", expiresAt, acceptedAt, used, NOW);
     }
 
     @Test

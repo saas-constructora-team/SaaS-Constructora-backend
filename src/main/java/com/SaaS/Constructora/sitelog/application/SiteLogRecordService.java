@@ -140,7 +140,7 @@ public class SiteLogRecordService {
 
     /**
      * Puede editar el autor o cualquier usuario con el permiso efectivo de
-     * bitácora (ADMIN por rol, WORKER/MEMBER si un ADMIN se lo concedió).
+     * bitácora (ADMIN por rol, MEMBER si un ADMIN se lo concedió).
      */
     private void requireEditPermission(UUID tenantId, SiteLogRecord record, AuthenticatedUser user) {
         if (record.authorId().equals(user.userId())) {

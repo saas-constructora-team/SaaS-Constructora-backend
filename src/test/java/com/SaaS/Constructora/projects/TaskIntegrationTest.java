@@ -707,7 +707,7 @@ class TaskIntegrationTest {
                 passwordEncoder.encode(WORKER_PASSWORD));
         jdbc.update("""
                 INSERT INTO memberships (id, user_id, tenant_id, role, active)
-                VALUES (?, ?, ?, 'WORKER', TRUE)
+                VALUES (?, ?, ?, 'MEMBER', TRUE)
                 """,
                 UUID.randomUUID(), userId, tenantId);
         return login(email, WORKER_PASSWORD);

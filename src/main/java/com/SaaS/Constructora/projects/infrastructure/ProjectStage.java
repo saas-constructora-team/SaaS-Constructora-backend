@@ -11,8 +11,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Etapa de un proyecto. El orden se asigna al crear la etapa y no cambia al
- * editarla. Las etapas iniciales se crean automáticamente con cada proyecto.
+ * Etapa de un proyecto. El orden se asigna al crear la etapa y puede
+ * reordenarse de forma atómica. Las etapas iniciales se crean automáticamente
+ * con cada proyecto.
  */
 @FilterDef(name = "tenantFilter", parameters = @ParamDef(name = "tenantId", type = UUID.class))
 @Filter(name = "tenantFilter", condition = "tenant_id = :tenantId")
@@ -40,7 +41,7 @@ public class ProjectStage {
     @Column(nullable = false, length = 150)
     private String name;
 
-    @Column(name = "stage_order", nullable = false, updatable = false)
+    @Column(name = "stage_order", nullable = false)
     private int stageOrder;
 
     @Enumerated(EnumType.STRING)
@@ -85,6 +86,11 @@ public class ProjectStage {
     public void rename(String name) {
         requireOpen();
         this.name = name;
+    }
+
+    /** Reubica la etapa dentro de la secuencia del proyecto. */
+    public void reorder(int stageOrder) {
+        this.stageOrder = stageOrder;
     }
 
     /** Cambia el color que representa a la etapa en el tablero. */

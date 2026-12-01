@@ -7,6 +7,8 @@ import com.SaaS.Constructora.projects.domain.ProjectAssignment;
 import com.SaaS.Constructora.projects.domain.ProjectRole;
 import com.SaaS.Constructora.projects.interfaces.ProjectAssignmentResponse;
 import com.SaaS.Constructora.shared.events.ProjectAssignmentChanged;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -32,6 +34,8 @@ import java.util.stream.Collectors;
  */
 @Service
 public class ProjectAssignmentService {
+
+    private static final Logger log = LoggerFactory.getLogger(ProjectAssignmentService.class);
 
     private final ProjectAssignmentRepository repository;
     private final ProjectService projectService;
@@ -97,6 +101,35 @@ public class ProjectAssignmentService {
         publish(saved, actorId, "ProjectAssignmentAssigned",
                 "Asignado " + user.fullName() + " como " + role);
         return ProjectAssignmentResponse.from(saved, user);
+    }
+
+    /**
+     * Crea la asignación elegida al invitar, una vez que la persona aceptó.
+     * No exige permisos del actor: es un efecto de la aceptación de la
+     * invitación. Si el proyecto ya no existe, se omite sin reintentar.
+     */
+    @Transactional
+    public void assignOnInvitationAccepted(UUID tenantId, UUID projectId, UUID userId,
+                                           UUID actorId) {
+        if (projectId == null) {
+            return;
+        }
+        try {
+            projectService.ensureBelongsToTenant(projectId, tenantId);
+        } catch (ResponseStatusException exception) {
+            log.warn("No se asignó al usuario {} al proyecto {}: {}",
+                    userId, projectId, exception.getReason());
+            return;
+        }
+        if (repository.existsActiveByTenantIdAndProjectIdAndUserId(tenantId, projectId, userId)) {
+            return;
+        }
+
+        UserSummary user = userQueryService.ensureBelongsToTenant(userId, tenantId);
+        ProjectAssignment saved = repository.save(
+                new ProjectAssignment(tenantId, projectId, userId, ProjectRole.MEMBER, actorId));
+        publish(saved, actorId, "ProjectAssignmentAssigned",
+                "Asignado " + user.fullName() + " como " + ProjectRole.MEMBER + " al aceptar la invitación");
     }
 
     @Transactional(readOnly = true)

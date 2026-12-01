@@ -64,7 +64,7 @@ public class PermissionManagementUseCase {
         return changeAssignmentCandidatesView(tenantId, userId, false);
     }
 
-    /** Habilita a un WORKER o MEMBER para crear tareas en los proyectos asignados. */
+    /** Habilita a un MEMBER para crear tareas en los proyectos asignados. */
     @Transactional
     public UserSummary enableTaskCreation(UUID tenantId, UUID userId) {
         return changeTaskCreation(tenantId, userId, true);
@@ -76,7 +76,7 @@ public class PermissionManagementUseCase {
         return changeTaskCreation(tenantId, userId, false);
     }
 
-    /** Habilita a un WORKER o MEMBER para editar/eliminar entradas de la bitácora. */
+    /** Habilita a un MEMBER para editar/eliminar entradas de la bitácora. */
     @Transactional
     public UserSummary enableSiteLogManagement(UUID tenantId, UUID userId) {
         return changeSiteLogManagement(tenantId, userId, true);

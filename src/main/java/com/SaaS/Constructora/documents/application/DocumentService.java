@@ -201,7 +201,7 @@ public class DocumentService implements DocumentTenantPort {
                 new ResponseStatusException(HttpStatus.FORBIDDEN, "No hay un rol autenticado"));
     }
 
-    /** ADMIN accede a todo; MEMBER y WORKER deben estar asignados al proyecto. */
+    /** ADMIN accede a todo; MEMBER debe estar asignado al proyecto. */
     private void requireCanRead(UUID tenantId, UUID projectId, UUID userId, Role role) {
         projectTenantPort.ensureBelongsToTenant(projectId, tenantId);
         if (!role.isAdmin() && !projectTenantPort.isUserAssignedToProject(projectId, tenantId, userId)) {
@@ -209,12 +209,8 @@ public class DocumentService implements DocumentTenantPort {
         }
     }
 
-    /** WORKER puede consultar, pero nunca cargar o versionar archivos técnicos. */
+    /** ADMIN accede a todo; MEMBER debe estar asignado al proyecto para escribir. */
     private void requireCanWrite(UUID tenantId, UUID projectId, UUID userId, Role role) {
-        if (role == Role.WORKER) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "El rol WORKER solo puede consultar documentos");
-        }
         requireCanRead(tenantId, projectId, userId, role);
     }
 

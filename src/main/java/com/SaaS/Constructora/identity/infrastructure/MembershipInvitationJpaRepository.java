@@ -10,5 +10,7 @@ interface MembershipInvitationJpaRepository extends JpaRepository<MembershipInvi
 
     Optional<MembershipInvitationJpaEntity> findByTokenHash(String tokenHash);
 
+    Optional<MembershipInvitationJpaEntity> findFirstByMembershipIdOrderByCreatedAtDesc(UUID membershipId);
+
     List<MembershipInvitationJpaEntity> findByMembershipIdAndUsedFalse(UUID membershipId);
 }

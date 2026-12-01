@@ -1,5 +1,4 @@
 package com.SaaS.Constructora.projects.interfaces;
-import com.SaaS.Constructora.projects.domain.BudgetRange;
 import com.SaaS.Constructora.projects.domain.LotOwnership;
 import com.SaaS.Constructora.projects.domain.ProjectDetails;
 import com.SaaS.Constructora.projects.domain.ProjectType;
@@ -30,7 +29,8 @@ public record CreateProjectRequest(
         Integer occupantCount,
         @Size(max = 1000) String requiredSpaces,
         @Size(max = 2000) String styleReferences,
-        BudgetRange budgetRange,
+        @DecimalMin(value = "0.0", message = "El presupuesto estimado no puede ser negativo")
+        @Digits(integer = 12, fraction = 2) BigDecimal estimatedBudgetThousands,
         LocalDate estimatedStartDate,
         LocalDate estimatedDeliveryDate,
         LotOwnership lotOwnership,
@@ -48,7 +48,7 @@ public record CreateProjectRequest(
     public ProjectDetails toDetails() {
         return new ProjectDetails(name, clientName, location, contactEmail, contactPhone,
                 projectType, propertyUse, estimatedArea, occupantCount, requiredSpaces,
-                styleReferences, budgetRange, estimatedStartDate, estimatedDeliveryDate,
+                styleReferences, estimatedBudgetThousands, estimatedStartDate, estimatedDeliveryDate,
                 lotOwnership, Boolean.TRUE.equals(hasDeeds), Boolean.TRUE.equals(hasTopographicSurvey),
                 Boolean.TRUE.equals(hasPreviousPlans), Boolean.TRUE.equals(hasSitePhotos));
     }

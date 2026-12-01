@@ -23,6 +23,9 @@ class MembershipInvitationJpaEntity {
     @Column(name = "invited_by_user_id", nullable = false, updatable = false)
     private UUID invitedByUserId;
 
+    @Column(name = "project_id", updatable = false)
+    private UUID projectId;
+
     @Column(name = "token_hash", nullable = false, unique = true, length = 100)
     private String tokenHash;
 
@@ -41,13 +44,15 @@ class MembershipInvitationJpaEntity {
     protected MembershipInvitationJpaEntity() { } // requerido por JPA
 
     MembershipInvitationJpaEntity(UUID id, UUID membershipId, UUID tenantId, String email,
-                                  UUID invitedByUserId, String tokenHash, LocalDateTime expiresAt,
-                                  LocalDateTime acceptedAt, boolean used, LocalDateTime createdAt) {
+                                  UUID invitedByUserId, UUID projectId, String tokenHash,
+                                  LocalDateTime expiresAt, LocalDateTime acceptedAt, boolean used,
+                                  LocalDateTime createdAt) {
         this.id = id;
         this.membershipId = membershipId;
         this.tenantId = tenantId;
         this.email = email;
         this.invitedByUserId = invitedByUserId;
+        this.projectId = projectId;
         this.tokenHash = tokenHash;
         this.expiresAt = expiresAt;
         this.acceptedAt = acceptedAt;
@@ -60,6 +65,7 @@ class MembershipInvitationJpaEntity {
     UUID getTenantId() { return tenantId; }
     String getEmail() { return email; }
     UUID getInvitedByUserId() { return invitedByUserId; }
+    UUID getProjectId() { return projectId; }
     String getTokenHash() { return tokenHash; }
     LocalDateTime getExpiresAt() { return expiresAt; }
     LocalDateTime getAcceptedAt() { return acceptedAt; }

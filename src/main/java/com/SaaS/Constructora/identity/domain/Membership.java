@@ -187,8 +187,8 @@ public class Membership {
     }
 
     /**
-     * Permiso efectivo para crear tareas: un ADMIN siempre puede; un WORKER o
-     * MEMBER solo si un ADMIN le habilitó el permiso de forma explícita.
+     * Permiso efectivo para crear tareas: un ADMIN siempre puede; un MEMBER
+     * solo si un ADMIN le habilitó el permiso de forma explícita.
      */
     public boolean canCreateTasks() {
         return role.canCreateTasks() || taskCreationAllowed;
@@ -196,7 +196,7 @@ public class Membership {
 
     /**
      * Permiso efectivo para editar o eliminar entradas de la bitácora: un ADMIN
-     * siempre puede; un WORKER o MEMBER solo si un ADMIN se lo concedió.
+     * siempre puede; un MEMBER solo si un ADMIN se lo concedió.
      */
     public boolean canManageSiteLog() {
         return role.canManageSiteLog() || siteLogManagementAllowed;

@@ -6,6 +6,7 @@ import com.SaaS.Constructora.projects.infrastructure.ProjectStage;
 import com.SaaS.Constructora.projects.infrastructure.ProjectStageRepository;
 import com.SaaS.Constructora.projects.interfaces.CreateProjectStageRequest;
 import com.SaaS.Constructora.projects.interfaces.ProjectStageResponse;
+import com.SaaS.Constructora.projects.interfaces.ReorderStagesRequest;
 import com.SaaS.Constructora.projects.interfaces.UpdateProjectStageRequest;
 import com.SaaS.Constructora.projects.interfaces.UpdateStageColorsRequest;
 
@@ -283,6 +284,60 @@ class ProjectStageServiceTest {
                 .allMatch(event -> ProjectChanged.STAGE.equals(event.section())));
         assertEquals(Set.of(projectId, otherProjectId), eventCaptor.getAllValues().stream()
                 .map(ProjectChanged::projectId).collect(java.util.stream.Collectors.toSet()));
+    }
+
+    @Test
+    void reordenaTodasLasEtapasYPublicaUnAviso() {
+        ProjectStage first = new ProjectStage(tenantId, projectId, "Anteproyecto", 1);
+        ProjectStage second = new ProjectStage(tenantId, projectId, "Construcción", 2);
+        when(repository.findByTenantIdAndProjectIdOrderByStageOrderAsc(tenantId, projectId))
+                .thenReturn(List.of(first, second));
+
+        service.reorder(tenantId, projectId, userId, Role.ADMIN,
+                new ReorderStagesRequest(List.of(second.getId(), first.getId())));
+
+        assertEquals(2, first.getStageOrder());
+        assertEquals(1, second.getStageOrder());
+        verify(repository, times(2)).flush();
+        verify(projectService).ensureUserCanAccessProject(
+                projectId, tenantId, userId, Role.ADMIN);
+        ArgumentCaptor<ProjectChanged> eventCaptor = ArgumentCaptor.forClass(ProjectChanged.class);
+        verify(events).publishEvent(eventCaptor.capture());
+        assertEquals(ProjectChanged.STAGE, eventCaptor.getValue().section());
+        assertEquals(projectId, eventCaptor.getValue().projectId());
+        assertEquals(second.getId(), eventCaptor.getValue().entityId());
+    }
+
+    @Test
+    void rechazaUnOrdenIncompletoOSinTodasLasEtapas() {
+        ProjectStage first = new ProjectStage(tenantId, projectId, "Anteproyecto", 1);
+        ProjectStage second = new ProjectStage(tenantId, projectId, "Construcción", 2);
+        when(repository.findByTenantIdAndProjectIdOrderByStageOrderAsc(tenantId, projectId))
+                .thenReturn(List.of(first, second));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> service.reorder(tenantId, projectId, userId, Role.ADMIN,
+                        new ReorderStagesRequest(List.of(first.getId(), first.getId()))));
+
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        assertEquals(1, first.getStageOrder());
+        assertEquals(2, second.getStageOrder());
+        verify(repository, never()).flush();
+        verifyNoInteractions(events);
+    }
+
+    @Test
+    void noReordenaSiNoTieneAccesoAlProyecto() {
+        doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Proyecto no encontrado"))
+                .when(projectService).ensureUserCanAccessProject(
+                        projectId, tenantId, userId, Role.MEMBER);
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> service.reorder(tenantId, projectId, userId, Role.MEMBER,
+                        new ReorderStagesRequest(List.of(UUID.randomUUID()))));
+
+        assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
+        verifyNoInteractions(repository, events);
     }
 
     @Test
