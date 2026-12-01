@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -96,4 +97,7 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
             Pageable pageable);
 
     Optional<Project> findByIdAndTenantId(UUID id, UUID tenantId);
+
+    /** Proyectos visibles ya resueltos por el servicio, siempre filtrados por tenant. */
+    List<Project> findByTenantIdAndIdIn(UUID tenantId, Collection<UUID> ids);
 }
