@@ -96,7 +96,7 @@ class TaskServiceTest {
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         TaskResponse response = service.create(
-                tenantId, projectId, userId, Role.WORKER,
+                tenantId, projectId, userId, Role.MEMBER,
                 new CreateTaskRequest("Revisar planos", "Revisar la estructura"));
 
         assertEquals(projectId, response.projectId());
@@ -115,7 +115,7 @@ class TaskServiceTest {
         assertEquals(status.getId(), captor.getValue().getStatusId());
         verify(permissionService).requireCanCreateTasks(tenantId, userId);
         verify(projectService).ensureUserCanAccessProject(
-                projectId, tenantId, userId, Role.WORKER);
+                projectId, tenantId, userId, Role.MEMBER);
     }
 
     @Test
@@ -124,12 +124,12 @@ class TaskServiceTest {
                 .when(permissionService).requireCanCreateTasks(tenantId, userId);
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> service.create(tenantId, projectId, userId, Role.WORKER,
+                () -> service.create(tenantId, projectId, userId, Role.MEMBER,
                         new CreateTaskRequest("Tarea", null)));
 
         assertEquals(HttpStatus.FORBIDDEN, error.getStatusCode());
         verify(projectService, never()).ensureUserCanAccessProject(
-                projectId, tenantId, userId, Role.WORKER);
+                projectId, tenantId, userId, Role.MEMBER);
         verifyNoInteractions(repository, statusRepository, areaRepository, assignmentRepository);
     }
 
@@ -137,10 +137,10 @@ class TaskServiceTest {
     void noCreaSiNoPuedeAccederAlProyecto() {
         doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Proyecto no encontrado"))
                 .when(projectService).ensureUserCanAccessProject(
-                        projectId, tenantId, userId, Role.WORKER);
+                        projectId, tenantId, userId, Role.MEMBER);
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> service.create(tenantId, projectId, userId, Role.WORKER,
+                () -> service.create(tenantId, projectId, userId, Role.MEMBER,
                         new CreateTaskRequest("Tarea", null)));
 
         assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
@@ -167,7 +167,7 @@ class TaskServiceTest {
         when(repository.save(any(Task.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        TaskResponse response = service.create(tenantId, projectId, userId, Role.WORKER,
+        TaskResponse response = service.create(tenantId, projectId, userId, Role.MEMBER,
                 new CreateTaskRequest("Colocar encofrado", null, status.getId(), area.getId(),
                         assigneeUserId, validatorUserId));
 
@@ -193,7 +193,7 @@ class TaskServiceTest {
                 .thenReturn(Optional.empty());
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> service.create(tenantId, projectId, userId, Role.WORKER,
+                () -> service.create(tenantId, projectId, userId, Role.MEMBER,
                         new CreateTaskRequest("Tarea", null, statusId, null, null, null)));
 
         assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
@@ -209,7 +209,7 @@ class TaskServiceTest {
                 tenantId, projectId, assigneeUserId)).thenReturn(Optional.empty());
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> service.create(tenantId, projectId, userId, Role.WORKER,
+                () -> service.create(tenantId, projectId, userId, Role.MEMBER,
                         new CreateTaskRequest("Tarea", null, null, null, assigneeUserId, null)));
 
         assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
@@ -376,10 +376,10 @@ class TaskServiceTest {
     void noListaSiNoTieneAccesoAlProyecto() {
         doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Proyecto no encontrado"))
                 .when(projectService).ensureUserCanAccessProject(
-                        projectId, tenantId, userId, Role.WORKER);
+                        projectId, tenantId, userId, Role.MEMBER);
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> service.list(tenantId, projectId, userId, Role.WORKER));
+                () -> service.list(tenantId, projectId, userId, Role.MEMBER));
 
         assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
         verifyNoInteractions(repository, statusRepository, areaRepository, assignmentRepository);
@@ -455,7 +455,7 @@ class TaskServiceTest {
                 status.getId(), tenantId, projectId)).thenReturn(Optional.of(status));
 
         TaskResponse response = service.moveToStage(
-                tenantId, taskId, userId, Role.WORKER, targetStageId);
+                tenantId, taskId, userId, Role.MEMBER, targetStageId);
 
         assertEquals(targetStageId, response.stageId());
         ArgumentCaptor<Task> captor = ArgumentCaptor.forClass(Task.class);
@@ -463,7 +463,7 @@ class TaskServiceTest {
         assertEquals(targetStageId, captor.getValue().getStageId());
         verify(permissionService).requireCanCreateTasks(tenantId, userId);
         verify(projectService).ensureUserCanAccessProject(
-                projectId, tenantId, userId, Role.WORKER);
+                projectId, tenantId, userId, Role.MEMBER);
         verify(projectService).ensureStageBelongsToProjectAndTenant(
                 targetStageId, projectId, tenantId);
         verify(projectService).ensureStageAllowsEntries(targetStageId);
@@ -569,10 +569,10 @@ class TaskServiceTest {
 
     @Test
     void tableroSinProyectosVisiblesDevuelveListasVacias() {
-        when(projectService.listVisibleProjectIds(tenantId, userId, Role.WORKER))
+        when(projectService.listVisibleProjectIds(tenantId, userId, Role.MEMBER))
                 .thenReturn(List.of());
 
-        TaskBoardResponse board = service.getBoard(tenantId, userId, Role.WORKER, null, 500);
+        TaskBoardResponse board = service.getBoard(tenantId, userId, Role.MEMBER, null, 500);
 
         assertEquals(List.of(), board.stages());
         assertEquals(List.of(), board.tasks());
@@ -592,9 +592,9 @@ class TaskServiceTest {
 
         doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Proyecto no encontrado"))
                 .when(projectService).ensureUserCanAccessProject(
-                        otherProjectId, tenantId, userId, Role.WORKER);
+                        otherProjectId, tenantId, userId, Role.MEMBER);
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> service.getBoard(tenantId, userId, Role.WORKER, otherProjectId, 500));
+                () -> service.getBoard(tenantId, userId, Role.MEMBER, otherProjectId, 500));
         assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
         verifyNoInteractions(repository, statusRepository, areaRepository,
                 assignmentRepository, stageRepository);
@@ -611,11 +611,11 @@ class TaskServiceTest {
         when(stageRepository.findByTenantIdAndProjectIdInOrderByStageOrderAsc(tenantId, List.of(projectId)))
                 .thenReturn(List.of());
 
-        TaskBoardResponse board = service.getBoard(tenantId, userId, Role.WORKER, projectId, 1);
+        TaskBoardResponse board = service.getBoard(tenantId, userId, Role.MEMBER, projectId, 1);
 
         assertEquals(1, board.tasks().size());
         assertEquals("Reciente", board.tasks().getFirst().title());
         assertTrue(board.truncated());
-        verify(projectService).ensureUserCanAccessProject(projectId, tenantId, userId, Role.WORKER);
+        verify(projectService).ensureUserCanAccessProject(projectId, tenantId, userId, Role.MEMBER);
     }
 }

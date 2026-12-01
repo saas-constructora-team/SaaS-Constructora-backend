@@ -43,14 +43,14 @@ class ProjectAreaServiceTest {
         when(repository.save(any(ProjectArea.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        var response = service.create(tenantId, projectId, userId, Role.WORKER,
+        var response = service.create(tenantId, projectId, userId, Role.MEMBER,
                 new CreateProjectAreaRequest("Cimentación"));
 
         assertEquals("Cimentación", response.name());
         assertEquals(projectId, response.projectId());
         verify(permissionService).requireCanCreateTasks(tenantId, userId);
         verify(projectService).ensureUserCanAccessProject(
-                projectId, tenantId, userId, Role.WORKER);
+                projectId, tenantId, userId, Role.MEMBER);
     }
 
     @Test
@@ -58,7 +58,7 @@ class ProjectAreaServiceTest {
         when(repository.save(any(ProjectArea.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        var response = service.create(tenantId, projectId, userId, Role.WORKER,
+        var response = service.create(tenantId, projectId, userId, Role.MEMBER,
                 new CreateProjectAreaRequest("Obra / Ingeniería", AreaTipo.OBRA_INGENIERIA));
 
         assertEquals(AreaTipo.OBRA_INGENIERIA, response.tipo());
@@ -95,7 +95,7 @@ class ProjectAreaServiceTest {
                 .when(permissionService).requireCanCreateTasks(tenantId, userId);
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> service.create(tenantId, projectId, userId, Role.WORKER,
+                () -> service.create(tenantId, projectId, userId, Role.MEMBER,
                         new CreateProjectAreaRequest("Área")));
 
         assertEquals(HttpStatus.FORBIDDEN, error.getStatusCode());

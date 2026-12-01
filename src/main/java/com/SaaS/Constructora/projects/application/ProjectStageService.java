@@ -5,6 +5,7 @@ import com.SaaS.Constructora.projects.infrastructure.ProjectStageRepository;
 import com.SaaS.Constructora.projects.interfaces.CreateProjectStageRequest;
 import com.SaaS.Constructora.projects.interfaces.ProjectStageResponse;
 import com.SaaS.Constructora.projects.interfaces.UpdateProjectStageRequest;
+import com.SaaS.Constructora.projects.interfaces.ReorderStagesRequest;
 import com.SaaS.Constructora.projects.interfaces.UpdateStageColorsRequest;
 
 import com.SaaS.Constructora.identity.domain.Role;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -115,6 +117,50 @@ public class ProjectStageService {
             events.publishEvent(ProjectChanged.of(tenantId, entry.getKey(),
                     ProjectChanged.STAGE, entry.getValue(), userId));
         }
+    }
+
+    /**
+     * Reordena todas las etapas del proyecto en una sola transacción. El envío
+     * debe contener la lista completa sin repetidos: con eso se valida que un
+     * orden parcial o una etapa de otro proyecto no deje huecos ni duplicados.
+     * Los valores temporales negativos evitan chocar con la restricción única
+     * de (tenant, proyecto, orden) mientras se reasignan los definitivos.
+     */
+    @Transactional
+    public void reorder(UUID tenantId, UUID projectId, UUID userId, Role role,
+                        ReorderStagesRequest request) {
+        projectService.ensureUserCanAccessProject(projectId, tenantId, userId, role);
+
+        List<ProjectStage> current =
+                repository.findByTenantIdAndProjectIdOrderByStageOrderAsc(tenantId, projectId);
+        List<UUID> requested = request.stageIds();
+        Set<UUID> currentIds = new HashSet<>();
+        for (ProjectStage stage : current) {
+            currentIds.add(stage.getId());
+        }
+        if (requested == null || requested.size() != currentIds.size()
+                || new HashSet<>(requested).size() != requested.size()
+                || !new HashSet<>(requested).equals(currentIds)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "El orden debe incluir todas las etapas del proyecto una sola vez");
+        }
+
+        Map<UUID, ProjectStage> byId = new LinkedHashMap<>();
+        for (ProjectStage stage : current) {
+            byId.put(stage.getId(), stage);
+        }
+        for (int i = 0; i < requested.size(); i++) {
+            byId.get(requested.get(i)).reorder(-(i + 1));
+        }
+        repository.flush();
+
+        for (int i = 0; i < requested.size(); i++) {
+            byId.get(requested.get(i)).reorder(i + 1);
+        }
+        repository.flush();
+
+        events.publishEvent(ProjectChanged.of(tenantId, projectId,
+                ProjectChanged.STAGE, requested.getFirst(), userId));
     }
 
     /** Cierra la etapa y publica los eventos que consumen auditoría y realtime. */

@@ -45,7 +45,7 @@ class MembershipTest {
     @Test
     void unaMembresiaInvitadaNoDaAcceso() {
         Membership invited = Membership.invited(UUID.randomUUID(), UUID.randomUUID(),
-                UUID.randomUUID(), Role.WORKER, false, LocalDateTime.now());
+                UUID.randomUUID(), Role.MEMBER, false, LocalDateTime.now());
 
         assertTrue(invited.isInvited());
         assertFalse(invited.isAccessible());
@@ -54,7 +54,7 @@ class MembershipTest {
     @Test
     void activarUnaMembresiaInvitadaLeDaAcceso() {
         Membership activated = Membership.invited(UUID.randomUUID(), UUID.randomUUID(),
-                UUID.randomUUID(), Role.WORKER, false, LocalDateTime.now()).activate();
+                UUID.randomUUID(), Role.MEMBER, false, LocalDateTime.now()).activate();
 
         assertFalse(activated.isInvited());
         assertTrue(activated.isAccessible());
@@ -63,14 +63,14 @@ class MembershipTest {
     @Test
     void unaMembresiaActivaPeroDeshabilitadaNoDaAcceso() {
         Membership disabled = new Membership(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(),
-                Role.WORKER, false, LocalDateTime.now());
+                Role.MEMBER, false, LocalDateTime.now());
 
         assertFalse(disabled.isAccessible());
     }
 
     @Test
     void volverAInvitarDejaLaMembresiaSinAcceso() {
-        Membership reinvited = membership(Role.WORKER, false).reinvited();
+        Membership reinvited = membership(Role.MEMBER, false).reinvited();
 
         assertTrue(reinvited.isInvited());
         assertFalse(reinvited.isAccessible());
@@ -83,17 +83,17 @@ class MembershipTest {
 
     @Test
     void unWorkerSinPermisoNoPuedeCrearTareas() {
-        assertFalse(membershipWithTaskPermission(Role.WORKER, false).canCreateTasks());
+        assertFalse(membershipWithTaskPermission(Role.MEMBER, false).canCreateTasks());
     }
 
     @Test
     void unWorkerConPermisoPuedeCrearTareas() {
-        assertTrue(membershipWithTaskPermission(Role.WORKER, true).canCreateTasks());
+        assertTrue(membershipWithTaskPermission(Role.MEMBER, true).canCreateTasks());
     }
 
     @Test
     void elPermisoDeCrearTareasSeConservaAlCambiarDeRol() {
-        Membership updated = membershipWithTaskPermission(Role.WORKER, true)
+        Membership updated = membershipWithTaskPermission(Role.MEMBER, true)
                 .withRole(Role.MEMBER);
 
         assertTrue(updated.isTaskCreationAllowed());

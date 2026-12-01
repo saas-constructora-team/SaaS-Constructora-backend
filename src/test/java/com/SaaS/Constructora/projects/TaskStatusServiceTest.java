@@ -51,7 +51,7 @@ class TaskStatusServiceTest {
         when(repository.save(any(TaskStatus.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        var response = service.create(tenantId, projectId, userId, Role.WORKER,
+        var response = service.create(tenantId, projectId, userId, Role.MEMBER,
                 new CreateTaskStatusRequest("Pendiente", "#EF4444", false));
 
         assertTrue(response.isDefault());
@@ -108,7 +108,7 @@ class TaskStatusServiceTest {
                 .when(permissionService).requireCanCreateTasks(tenantId, userId);
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> service.create(tenantId, projectId, userId, Role.WORKER,
+                () -> service.create(tenantId, projectId, userId, Role.MEMBER,
                         new CreateTaskStatusRequest("Nuevo", "#000000", false)));
 
         assertEquals(HttpStatus.FORBIDDEN, error.getStatusCode());

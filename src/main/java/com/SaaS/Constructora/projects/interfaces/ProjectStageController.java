@@ -50,6 +50,21 @@ public class ProjectStageController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    /** Reordena todas las etapas; el cuerpo trae la lista completa de ids. */
+    @PutMapping("/order")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void reorder(
+            @CurrentUser AuthenticatedUser user,
+            @PathVariable UUID projectId,
+            @Valid @RequestBody ReorderStagesRequest request) {
+        service.reorder(
+                user.tenantId(),
+                projectId,
+                user.userId(),
+                user.role(),
+                request);
+    }
+
     @PutMapping("/{stageId}")
     ProjectStageResponse update(
             @CurrentUser AuthenticatedUser user,

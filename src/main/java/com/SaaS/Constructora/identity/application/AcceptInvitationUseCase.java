@@ -6,9 +6,11 @@ import com.SaaS.Constructora.identity.application.ports.UserRepository;
 import com.SaaS.Constructora.identity.domain.Membership;
 import com.SaaS.Constructora.identity.domain.MembershipInvitation;
 import com.SaaS.Constructora.identity.domain.User;
+import com.SaaS.Constructora.shared.events.MembershipActivated;
 import com.SaaS.Constructora.shared.security.JwtService;
 import com.SaaS.Constructora.shared.security.TokenHasher;
 import com.SaaS.Constructora.shared.validation.PasswordPolicy;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,7 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 /**
  * Consume el token de una invitación.
@@ -38,6 +41,7 @@ public class AcceptInvitationUseCase {
     private final TokenHasher tokenHasher;
     private final JwtService jwtService;
     private final InvitationGate invitationGate;
+    private final ApplicationEventPublisher events;
 
     public AcceptInvitationUseCase(MembershipInvitationRepository invitationRepository,
                                    MembershipRepository membershipRepository,
@@ -45,7 +49,8 @@ public class AcceptInvitationUseCase {
                                    PasswordEncoder passwordEncoder,
                                    TokenHasher tokenHasher,
                                    JwtService jwtService,
-                                   InvitationGate invitationGate) {
+                                   InvitationGate invitationGate,
+                                   ApplicationEventPublisher events) {
         this.invitationRepository = invitationRepository;
         this.membershipRepository = membershipRepository;
         this.userRepository = userRepository;
@@ -53,6 +58,7 @@ public class AcceptInvitationUseCase {
         this.tokenHasher = tokenHasher;
         this.jwtService = jwtService;
         this.invitationGate = invitationGate;
+        this.events = events;
     }
 
     @Transactional
@@ -93,6 +99,12 @@ public class AcceptInvitationUseCase {
 
         invitationRepository.save(invitation.acceptedAt(now));
         invitationRepository.invalidateActiveForMembership(membership.getId());
+
+        if (invitation.getProjectId() != null) {
+            events.publishEvent(new MembershipActivated(
+                    UUID.randomUUID(), membership.getTenantId(), membership.getId(),
+                    user.getId(), invitation.getProjectId(), invitation.getInvitedByUserId(), now));
+        }
 
         String token = jwtService.generateToken(user, membership);
         return new AuthenticationResult(token, jwtService.getTokenTtlSeconds(), user, membership);

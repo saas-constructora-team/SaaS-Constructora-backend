@@ -66,7 +66,7 @@ public class InviteWorkerUseCase {
         }
 
         InvitationIssued issued = inviteMembershipUseCase.invite(
-                tenantId, actorId, request.email(), request.fullName(), username, request.role());
+                tenantId, actorId, request.email(), request.fullName(), username, request.projectId());
 
         Optional<Worker> existing = repository
                 .findByTenantIdAndDocumentTypeAndDocumentNumber(

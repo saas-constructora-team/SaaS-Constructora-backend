@@ -2,8 +2,7 @@ package com.SaaS.Constructora.identity.domain;
 
 public enum Role {
     ADMIN,
-    MEMBER,
-    WORKER;
+    MEMBER;
 
     /** Rol con permisos de administración de la empresa. */
     public boolean isAdmin() {
@@ -41,7 +40,6 @@ public enum Role {
      * Los ADMIN siempre pueden crear personal. Un MEMBER puede hacerlo solo
      * si un ADMIN le concedió el permiso explícito en su membresía
      * (ver {@link Membership#canCreatePersonnel()}).
-     * WORKER nunca puede crear personal.
      */
     public boolean canCreatePersonnel() {
         return isAdmin();
@@ -56,8 +54,8 @@ public enum Role {
     }
 
     /**
-     * Los ADMIN siempre pueden crear tareas. WORKER y MEMBER requieren que un
-     * ADMIN les conceda el permiso puntual en su membresía
+     * Los ADMIN siempre pueden crear tareas. Un MEMBER requiere que un ADMIN
+     * le conceda el permiso puntual en su membresía
      * (ver {@link Membership#canCreateTasks()}).
      */
     public boolean canCreateTasks() {
@@ -66,8 +64,8 @@ public enum Role {
 
     /**
      * Los ADMIN siempre pueden editar o eliminar entradas de la bitácora. Un
-     * WORKER o MEMBER solo si un ADMIN le concedió el permiso puntual en su
-     * membresía (ver {@link Membership#canManageSiteLog()}).
+     * MEMBER solo si un ADMIN le concedió el permiso puntual en su membresía
+     * (ver {@link Membership#canManageSiteLog()}).
      */
     public boolean canManageSiteLog() {
         return isAdmin();

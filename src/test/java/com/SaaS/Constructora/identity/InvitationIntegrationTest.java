@@ -98,9 +98,9 @@ class InvitationIntegrationTest {
         return com.jayway.jsonpath.JsonPath.read(body, "$.accessToken");
     }
 
-    private String invite(String adminToken, String email, String documentNumber, String role)
+    private String invite(String adminToken, String email, String documentNumber, String projectId)
             throws Exception {
-        String roleField = role == null ? "" : ",\"role\":\"" + role + "\"";
+        String projectField = projectId == null ? "" : ",\"projectId\":\"" + projectId + "\"";
         mockMvc.perform(post("/api/personnel/invite")
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -109,7 +109,7 @@ class InvitationIntegrationTest {
                                 + "\"phone\":\"3001234567\",\"email\":\"" + email + "\","
                                 + "\"emergencyContactName\":\"Contacto Emergencia\","
                                 + "\"emergencyContactPhone\":\"3007654321\","
-                                + "\"position\":\"Albañil\"" + roleField + "}"))
+                                + "\"position\":\"Albañil\"" + projectField + "}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("INVITED"))
                 .andExpect(jsonPath("$.emailSent").value(true))
@@ -119,6 +119,16 @@ class InvitationIntegrationTest {
         assertEquals(1, emailSender.sent.size());
         String link = emailSender.sent.getFirst();
         return link.substring(link.indexOf("token=") + "token=".length());
+    }
+
+    private String createProject(String adminToken) throws Exception {
+        String body = mockMvc.perform(post("/api/projects")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Obra " + UUID.randomUUID() + "\"}"))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return com.jayway.jsonpath.JsonPath.read(body, "$.id");
     }
 
     @Test
@@ -158,7 +168,7 @@ class InvitationIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accessToken").isNotEmpty())
                 .andExpect(jsonPath("$.user.email").value(email))
-                .andExpect(jsonPath("$.user.role").value("WORKER"))
+                .andExpect(jsonPath("$.user.role").value("MEMBER"))
                 .andExpect(jsonPath("$.user.tenantId").value(DEMO_TENANT_ID));
 
         // Usuario y membresía quedan activos
@@ -219,8 +229,9 @@ class InvitationIntegrationTest {
     }
 
     @Test
-    void invitarConRolAdminEsRechazado() throws Exception {
+    void unRolEnviadoPorUnClienteAntiguoNoConcedeAdministracion() throws Exception {
         String adminToken = loginAsAdmin();
+        String email = "admin-intruso-" + UUID.randomUUID() + "@obra.com";
 
         mockMvc.perform(post("/api/personnel/invite")
                         .header("Authorization", "Bearer " + adminToken)
@@ -228,11 +239,72 @@ class InvitationIntegrationTest {
                         .content("{\"fullName\":\"Intruso Admin\",\"documentType\":\"NATIONAL_ID\","
                                 + "\"documentNumber\":\"DOC-" + UUID.randomUUID() + "\","
                                 + "\"phone\":\"3001234567\","
-                                + "\"email\":\"admin-intruso-" + UUID.randomUUID() + "@obra.com\","
+                                + "\"email\":\"" + email + "\","
                                 + "\"emergencyContactName\":\"Contacto\","
                                 + "\"emergencyContactPhone\":\"3007654321\","
                                 + "\"position\":\"Albañil\",\"role\":\"ADMIN\"}"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isCreated());
+
+        assertEquals("MEMBER", jdbcTemplate.queryForObject(
+                "SELECT role FROM memberships m JOIN users u ON u.id = m.user_id WHERE u.email = ?",
+                String.class, email));
+    }
+
+    @Test
+    void alAceptarLaInvitacionSeAsignaElProyectoElegido() throws Exception {
+        String adminToken = loginAsAdmin();
+        String projectId = createProject(adminToken);
+        String email = "proyecto-" + UUID.randomUUID() + "@obra.com";
+
+        String token = invite(adminToken, email, "DOC-" + UUID.randomUUID(), projectId);
+
+        assertEquals(Integer.valueOf(0), jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM project_assignments pa JOIN users u ON u.id = pa.user_id "
+                        + "WHERE u.email = ? AND pa.unassigned_at IS NULL",
+                Integer.class, email));
+
+        mockMvc.perform(post("/api/auth/invitations/accept")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"token\":\"" + token + "\",\"password\":\"NuevaClave123!\"}"))
+                .andExpect(status().isOk());
+
+        // El listener de Modulith es asíncrono: se espera a que la asignación aparezca.
+        assertEquals(Integer.valueOf(1), awaitActiveAssignment(email, projectId));
+    }
+
+    private Integer awaitActiveAssignment(String email, String projectId) throws Exception {
+        String sql = "SELECT COUNT(*) FROM project_assignments pa JOIN users u ON u.id = pa.user_id "
+                + "WHERE u.email = ? AND pa.project_id = ?::uuid AND pa.unassigned_at IS NULL";
+        Integer count = 0;
+        for (int attempt = 0; attempt < 60; attempt++) {
+            count = jdbcTemplate.queryForObject(sql, Integer.class, email, projectId);
+            if (count != null && count > 0) {
+                return count;
+            }
+            Thread.sleep(100);
+        }
+        return count;
+    }
+
+    @Test
+    void reenviarConservaElProyectoElegidoEnLaInvitacion() throws Exception {
+        String adminToken = loginAsAdmin();
+        String projectId = createProject(adminToken);
+        String email = "reenvio-proyecto-" + UUID.randomUUID() + "@obra.com";
+
+        invite(adminToken, email, "DOC-" + UUID.randomUUID(), projectId);
+        String membershipId = jdbcTemplate.queryForObject(
+                "SELECT m.id FROM memberships m JOIN users u ON u.id = m.user_id WHERE u.email = ?",
+                String.class, email);
+
+        mockMvc.perform(post("/api/personnel/invitations/" + membershipId + "/resend")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk());
+
+        assertEquals(projectId, jdbcTemplate.queryForObject(
+                "SELECT project_id::text FROM membership_invitations "
+                        + "WHERE membership_id = ?::uuid AND used = false",
+                String.class, membershipId));
     }
 
     @Test

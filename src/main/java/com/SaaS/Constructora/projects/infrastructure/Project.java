@@ -1,5 +1,4 @@
 package com.SaaS.Constructora.projects.infrastructure;
-import com.SaaS.Constructora.projects.domain.BudgetRange;
 import com.SaaS.Constructora.projects.domain.LotOwnership;
 import com.SaaS.Constructora.projects.domain.ProjectDetails;
 import com.SaaS.Constructora.projects.domain.ProjectStatus;
@@ -62,9 +61,8 @@ public class Project {
     @Column(name = "style_references", length = 2000)
     private String styleReferences;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "budget_range", length = 30)
-    private BudgetRange budgetRange;
+    @Column(name = "estimated_budget_thousands", precision = 14, scale = 2)
+    private BigDecimal estimatedBudgetThousands;
 
     @Column(name = "estimated_start_date")
     private LocalDate estimatedStartDate;
@@ -154,7 +152,7 @@ public class Project {
         this.occupantCount = details.occupantCount();
         this.requiredSpaces = details.requiredSpaces();
         this.styleReferences = details.styleReferences();
-        this.budgetRange = details.budgetRange();
+        this.estimatedBudgetThousands = details.estimatedBudgetThousands();
         this.estimatedStartDate = details.estimatedStartDate();
         this.estimatedDeliveryDate = details.estimatedDeliveryDate();
         this.lotOwnership = details.lotOwnership();
@@ -177,7 +175,7 @@ public class Project {
     public Integer getOccupantCount() { return occupantCount; }
     public String getRequiredSpaces() { return requiredSpaces; }
     public String getStyleReferences() { return styleReferences; }
-    public BudgetRange getBudgetRange() { return budgetRange; }
+    public BigDecimal getEstimatedBudgetThousands() { return estimatedBudgetThousands; }
     public LocalDate getEstimatedStartDate() { return estimatedStartDate; }
     public LocalDate getEstimatedDeliveryDate() { return estimatedDeliveryDate; }
     public LotOwnership getLotOwnership() { return lotOwnership; }

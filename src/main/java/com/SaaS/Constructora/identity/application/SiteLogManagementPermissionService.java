@@ -14,7 +14,7 @@ import java.util.UUID;
  * si un usuario puede editar o eliminar entradas de la bitácora.
  * <p>
  * El permiso efectivo lo resuelve {@link Membership}: un ADMIN siempre puede y
- * un WORKER o MEMBER solo si un ADMIN se lo concedió explícitamente. La decisión
+ * un MEMBER solo si un ADMIN se lo concedió explícitamente. La decisión
  * se toma contra la base de datos para que un cambio de permiso aplique de
  * inmediato, sin esperar a que el usuario vuelva a iniciar sesión.
  */

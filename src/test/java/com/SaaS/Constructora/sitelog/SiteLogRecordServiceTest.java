@@ -115,7 +115,7 @@ class SiteLogRecordServiceTest {
     @Test
     void otroUsuarioSinPermisoNoPuedeEditar() {
         SiteLogRecord record = record(authorId, LocalDateTime.of(2026, 11, 27, 10, 0));
-        AuthenticatedUser other = new AuthenticatedUser(UUID.randomUUID(), tenantId, Role.WORKER);
+        AuthenticatedUser other = new AuthenticatedUser(UUID.randomUUID(), tenantId, Role.MEMBER);
         when(projects.isUserAssignedToProject(projectId, tenantId, other.userId())).thenReturn(true);
         when(repository.findById(record.id(), tenantId)).thenReturn(Optional.of(record));
         doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN))

@@ -1,7 +1,6 @@
 package com.SaaS.Constructora.personnel.interfaces;
 import com.SaaS.Constructora.personnel.domain.DocumentType;
 
-import com.SaaS.Constructora.identity.domain.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -48,9 +47,6 @@ public record InviteWorkerRequest(
         @Size(max = 50) String position,
 
         /* Obra a la que se vincula el trabajador; opcional. */
-        UUID projectId,
-
-        /* Rol dentro de la empresa: por defecto WORKER. No se permite invitar como ADMIN. */
-        Role role
+        UUID projectId
 ) {
 }

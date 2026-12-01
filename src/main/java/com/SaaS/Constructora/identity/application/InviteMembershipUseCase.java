@@ -67,7 +67,7 @@ public class InviteMembershipUseCase {
                                    PasswordEncoder passwordEncoder,
                                    TokenHasher tokenHasher,
                                    InvitationGate invitationGate,
-                                    ApplicationEventPublisher events,
+                                   ApplicationEventPublisher events,
                                    @Value("${app.invitation.base-url:http://localhost:3000}") String baseUrl,
                                    @Value("${app.invitation.ttl-hours:72}") long ttlHours) {
         this.userRepository = userRepository;
@@ -85,7 +85,7 @@ public class InviteMembershipUseCase {
 
     @Transactional
     public InvitationIssued invite(UUID tenantId, UUID invitedByUserId, String rawEmail,
-                                   String fullName, String username, Role requestedRole) {
+                                   String fullName, String username, UUID projectId) {
         invitationGate.requireEnabled();
         String email = normalizeEmail(rawEmail);
         String normalizedUsername = User.normalizeUsername(username);
@@ -93,11 +93,7 @@ public class InviteMembershipUseCase {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "El username debe tener entre 3 y 30 caracteres y solo puede contener letras minúsculas, números, punto, guion y guion bajo");
         }
-        Role role = requestedRole == null ? Role.WORKER : requestedRole;
-        if (role == Role.ADMIN) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "No se puede invitar a un trabajador con rol ADMIN");
-        }
+        Role role = Role.MEMBER;
 
         Tenant tenant = tenantRepository.findById(tenantId)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -163,7 +159,7 @@ public class InviteMembershipUseCase {
         LocalDateTime expiresAt = now.plusHours(ttlHours);
         invitationRepository.save(new MembershipInvitation(
                 UUID.randomUUID(), membership.getId(), tenantId, email, invitedByUserId,
-                tokenHasher.hash(rawToken), expiresAt, null, false, now));
+                projectId, tokenHasher.hash(rawToken), expiresAt, null, false, now));
 
         String inviteLink = baseUrl + "/invitations/accept?token=" + rawToken;
         EmailSendResult emailResult = emailSender.sendInvitationEmail(email, user.getFullName(), tenant.getName(),

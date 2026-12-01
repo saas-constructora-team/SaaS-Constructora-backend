@@ -38,7 +38,7 @@ class TaskCreationPermissionServiceTest {
     @Test
     void unWorkerConPermisoPuedeCrearTareas() {
         when(repository.findActiveByUserIdAndTenantId(userId, tenantId))
-                .thenReturn(Optional.of(membership(Role.WORKER, true)));
+                .thenReturn(Optional.of(membership(Role.MEMBER, true)));
 
         assertDoesNotThrow(() -> service.requireCanCreateTasks(tenantId, userId));
     }
@@ -46,7 +46,7 @@ class TaskCreationPermissionServiceTest {
     @Test
     void unWorkerSinPermisoNoPuedeCrearTareas() {
         when(repository.findActiveByUserIdAndTenantId(userId, tenantId))
-                .thenReturn(Optional.of(membership(Role.WORKER, false)));
+                .thenReturn(Optional.of(membership(Role.MEMBER, false)));
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
                 () -> service.requireCanCreateTasks(tenantId, userId));

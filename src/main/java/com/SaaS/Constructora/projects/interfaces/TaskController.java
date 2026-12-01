@@ -14,7 +14,7 @@ import java.util.UUID;
 /**
  * Tareas de un proyecto. Requieren permiso de creación en la membresía y acceso
  * al proyecto: ADMIN puede gestionar cualquier proyecto de su empresa; un
- * WORKER o MEMBER solo los proyectos que tiene asignados.
+ * MEMBER solo los proyectos que tiene asignados.
  */
 @RestController
 @RequestMapping("/api/projects/{projectId}/tasks")

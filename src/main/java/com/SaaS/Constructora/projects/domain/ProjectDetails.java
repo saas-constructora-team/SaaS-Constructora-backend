@@ -19,7 +19,7 @@ public record ProjectDetails(
         Integer occupantCount,
         String requiredSpaces,
         String styleReferences,
-        BudgetRange budgetRange,
+        BigDecimal estimatedBudgetThousands,
         LocalDate estimatedStartDate,
         LocalDate estimatedDeliveryDate,
         LotOwnership lotOwnership,
