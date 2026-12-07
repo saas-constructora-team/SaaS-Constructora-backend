@@ -19,6 +19,12 @@ public class Membership {
     private final boolean assignmentCandidatesViewAllowed;
     private final boolean taskCreationAllowed;
     private final boolean siteLogManagementAllowed;
+    private final boolean inventoryViewAllowed;
+    private final boolean inventoryCostsViewAllowed;
+    private final boolean inventoryPurchasesManageAllowed;
+    private final boolean inventoryConsumptionRegisterAllowed;
+    private final boolean inventoryPurchasesReverseAllowed;
+    private final boolean projectBudgetManageAllowed;
     private final LocalDateTime createdAt;
 
     public Membership(UUID id, UUID userId, UUID tenantId, Role role, boolean active, LocalDateTime createdAt) {
@@ -56,6 +62,19 @@ public class Membership {
                       boolean active, boolean personnelCreationAllowed,
                       boolean assignmentCandidatesViewAllowed, boolean taskCreationAllowed,
                       boolean siteLogManagementAllowed, LocalDateTime createdAt) {
+        this(id, userId, tenantId, role, status, active, personnelCreationAllowed,
+                assignmentCandidatesViewAllowed, taskCreationAllowed, siteLogManagementAllowed,
+                false, false, false, false, false, false, createdAt);
+    }
+
+    public Membership(UUID id, UUID userId, UUID tenantId, Role role, MembershipStatus status,
+                      boolean active, boolean personnelCreationAllowed,
+                      boolean assignmentCandidatesViewAllowed, boolean taskCreationAllowed,
+                      boolean siteLogManagementAllowed,
+                      boolean inventoryViewAllowed, boolean inventoryCostsViewAllowed,
+                      boolean inventoryPurchasesManageAllowed, boolean inventoryConsumptionRegisterAllowed,
+                      boolean inventoryPurchasesReverseAllowed, boolean projectBudgetManageAllowed,
+                      LocalDateTime createdAt) {
         this.id = id;
         this.userId = userId;
         this.tenantId = tenantId;
@@ -66,6 +85,12 @@ public class Membership {
         this.assignmentCandidatesViewAllowed = assignmentCandidatesViewAllowed;
         this.taskCreationAllowed = taskCreationAllowed;
         this.siteLogManagementAllowed = siteLogManagementAllowed;
+        this.inventoryViewAllowed = inventoryViewAllowed;
+        this.inventoryCostsViewAllowed = inventoryCostsViewAllowed;
+        this.inventoryPurchasesManageAllowed = inventoryPurchasesManageAllowed;
+        this.inventoryConsumptionRegisterAllowed = inventoryConsumptionRegisterAllowed;
+        this.inventoryPurchasesReverseAllowed = inventoryPurchasesReverseAllowed;
+        this.projectBudgetManageAllowed = projectBudgetManageAllowed;
         this.createdAt = createdAt;
     }
 
@@ -101,7 +126,8 @@ public class Membership {
                                      LocalDateTime createdAt) {
         return new Membership(id, userId, tenantId, role, MembershipStatus.INVITED,
                 true, personnelCreationAllowed, assignmentCandidatesViewAllowed,
-                taskCreationAllowed, siteLogManagementAllowed, createdAt);
+                taskCreationAllowed, siteLogManagementAllowed,
+                false, false, false, false, false, false, createdAt);
     }
 
     /**
@@ -111,49 +137,120 @@ public class Membership {
     public Membership withRole(Role newRole) {
         return new Membership(id, userId, tenantId, newRole, status, active,
                 personnelCreationAllowed, assignmentCandidatesViewAllowed,
-                taskCreationAllowed, siteLogManagementAllowed, createdAt);
+                taskCreationAllowed, siteLogManagementAllowed,
+                inventoryViewAllowed, inventoryCostsViewAllowed,
+                inventoryPurchasesManageAllowed, inventoryConsumptionRegisterAllowed,
+                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed, createdAt);
     }
 
     /** Devuelve una copia con el permiso de creación de personal actualizado. */
     public Membership withPersonnelCreationPermission(boolean allowed) {
         return new Membership(id, userId, tenantId, role, status, active, allowed,
                 assignmentCandidatesViewAllowed, taskCreationAllowed,
-                siteLogManagementAllowed, createdAt);
+                siteLogManagementAllowed, inventoryViewAllowed, inventoryCostsViewAllowed,
+                inventoryPurchasesManageAllowed, inventoryConsumptionRegisterAllowed,
+                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed, createdAt);
     }
 
     /** Devuelve una copia con el permiso de consultar candidatos a asignación actualizado. */
     public Membership withAssignmentCandidatesViewPermission(boolean allowed) {
         return new Membership(id, userId, tenantId, role, status, active,
                 personnelCreationAllowed, allowed, taskCreationAllowed,
-                siteLogManagementAllowed, createdAt);
+                siteLogManagementAllowed, inventoryViewAllowed, inventoryCostsViewAllowed,
+                inventoryPurchasesManageAllowed, inventoryConsumptionRegisterAllowed,
+                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed, createdAt);
     }
 
     /** Devuelve una copia con el permiso de creación de tareas actualizado. */
     public Membership withTaskCreationPermission(boolean allowed) {
         return new Membership(id, userId, tenantId, role, status, active,
                 personnelCreationAllowed, assignmentCandidatesViewAllowed, allowed,
-                siteLogManagementAllowed, createdAt);
+                siteLogManagementAllowed, inventoryViewAllowed, inventoryCostsViewAllowed,
+                inventoryPurchasesManageAllowed, inventoryConsumptionRegisterAllowed,
+                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed, createdAt);
     }
 
     /** Devuelve una copia con el permiso de gestionar la bitácora actualizado. */
     public Membership withSiteLogManagementPermission(boolean allowed) {
         return new Membership(id, userId, tenantId, role, status, active,
                 personnelCreationAllowed, assignmentCandidatesViewAllowed,
-                taskCreationAllowed, allowed, createdAt);
+                taskCreationAllowed, allowed, inventoryViewAllowed, inventoryCostsViewAllowed,
+                inventoryPurchasesManageAllowed, inventoryConsumptionRegisterAllowed,
+                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed, createdAt);
+    }
+
+    public Membership withInventoryViewPermission(boolean allowed) {
+        return new Membership(id, userId, tenantId, role, status, active,
+                personnelCreationAllowed, assignmentCandidatesViewAllowed,
+                taskCreationAllowed, siteLogManagementAllowed,
+                allowed, inventoryCostsViewAllowed, inventoryPurchasesManageAllowed,
+                inventoryConsumptionRegisterAllowed, inventoryPurchasesReverseAllowed,
+                projectBudgetManageAllowed, createdAt);
+    }
+
+    public Membership withInventoryCostsViewPermission(boolean allowed) {
+        return new Membership(id, userId, tenantId, role, status, active,
+                personnelCreationAllowed, assignmentCandidatesViewAllowed,
+                taskCreationAllowed, siteLogManagementAllowed,
+                inventoryViewAllowed, allowed, inventoryPurchasesManageAllowed,
+                inventoryConsumptionRegisterAllowed, inventoryPurchasesReverseAllowed,
+                projectBudgetManageAllowed, createdAt);
+    }
+
+    public Membership withInventoryPurchasesManagePermission(boolean allowed) {
+        return new Membership(id, userId, tenantId, role, status, active,
+                personnelCreationAllowed, assignmentCandidatesViewAllowed,
+                taskCreationAllowed, siteLogManagementAllowed,
+                inventoryViewAllowed, inventoryCostsViewAllowed, allowed,
+                inventoryConsumptionRegisterAllowed, inventoryPurchasesReverseAllowed,
+                projectBudgetManageAllowed, createdAt);
+    }
+
+    public Membership withInventoryConsumptionRegisterPermission(boolean allowed) {
+        return new Membership(id, userId, tenantId, role, status, active,
+                personnelCreationAllowed, assignmentCandidatesViewAllowed,
+                taskCreationAllowed, siteLogManagementAllowed,
+                inventoryViewAllowed, inventoryCostsViewAllowed, inventoryPurchasesManageAllowed,
+                allowed, inventoryPurchasesReverseAllowed,
+                projectBudgetManageAllowed, createdAt);
+    }
+
+    public Membership withInventoryPurchasesReversePermission(boolean allowed) {
+        return new Membership(id, userId, tenantId, role, status, active,
+                personnelCreationAllowed, assignmentCandidatesViewAllowed,
+                taskCreationAllowed, siteLogManagementAllowed,
+                inventoryViewAllowed, inventoryCostsViewAllowed, inventoryPurchasesManageAllowed,
+                inventoryConsumptionRegisterAllowed, allowed,
+                projectBudgetManageAllowed, createdAt);
+    }
+
+    public Membership withProjectBudgetManagePermission(boolean allowed) {
+        return new Membership(id, userId, tenantId, role, status, active,
+                personnelCreationAllowed, assignmentCandidatesViewAllowed,
+                taskCreationAllowed, siteLogManagementAllowed,
+                inventoryViewAllowed, inventoryCostsViewAllowed, inventoryPurchasesManageAllowed,
+                inventoryConsumptionRegisterAllowed, inventoryPurchasesReverseAllowed,
+                allowed, createdAt);
     }
 
     /** Devuelve una copia lista para volver a invitar a una membresía no activa. */
     public Membership reinvited() {
         return new Membership(id, userId, tenantId, role, MembershipStatus.INVITED,
                 true, personnelCreationAllowed, assignmentCandidatesViewAllowed,
-                taskCreationAllowed, siteLogManagementAllowed, createdAt);
+                taskCreationAllowed, siteLogManagementAllowed,
+                inventoryViewAllowed, inventoryCostsViewAllowed,
+                inventoryPurchasesManageAllowed, inventoryConsumptionRegisterAllowed,
+                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed, createdAt);
     }
 
     /** Activa la membresía cuando la persona acepta la invitación. */
     public Membership activate() {
         return new Membership(id, userId, tenantId, role, MembershipStatus.ACTIVE,
                 true, personnelCreationAllowed, assignmentCandidatesViewAllowed,
-                taskCreationAllowed, siteLogManagementAllowed, createdAt);
+                taskCreationAllowed, siteLogManagementAllowed,
+                inventoryViewAllowed, inventoryCostsViewAllowed,
+                inventoryPurchasesManageAllowed, inventoryConsumptionRegisterAllowed,
+                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed, createdAt);
     }
 
     /**
@@ -202,6 +299,30 @@ public class Membership {
         return role.canManageSiteLog() || siteLogManagementAllowed;
     }
 
+    public boolean canViewInventory() {
+        return role.isAdmin() || inventoryViewAllowed;
+    }
+
+    public boolean canViewInventoryCosts() {
+        return role.isAdmin() || inventoryCostsViewAllowed;
+    }
+
+    public boolean canManageInventoryPurchases() {
+        return role.isAdmin() || inventoryPurchasesManageAllowed;
+    }
+
+    public boolean canRegisterInventoryConsumption() {
+        return role.isAdmin() || inventoryConsumptionRegisterAllowed;
+    }
+
+    public boolean canReverseInventoryPurchases() {
+        return role.isAdmin() || inventoryPurchasesReverseAllowed;
+    }
+
+    public boolean canManageProjectBudget() {
+        return role.isAdmin() || projectBudgetManageAllowed;
+    }
+
     public UUID getId() { return id; }
     public UUID getUserId() { return userId; }
     public UUID getTenantId() { return tenantId; }
@@ -212,5 +333,11 @@ public class Membership {
     public boolean isAssignmentCandidatesViewAllowed() { return assignmentCandidatesViewAllowed; }
     public boolean isTaskCreationAllowed() { return taskCreationAllowed; }
     public boolean isSiteLogManagementAllowed() { return siteLogManagementAllowed; }
+    public boolean isInventoryViewAllowed() { return inventoryViewAllowed; }
+    public boolean isInventoryCostsViewAllowed() { return inventoryCostsViewAllowed; }
+    public boolean isInventoryPurchasesManageAllowed() { return inventoryPurchasesManageAllowed; }
+    public boolean isInventoryConsumptionRegisterAllowed() { return inventoryConsumptionRegisterAllowed; }
+    public boolean isInventoryPurchasesReverseAllowed() { return inventoryPurchasesReverseAllowed; }
+    public boolean isProjectBudgetManageAllowed() { return projectBudgetManageAllowed; }
     public LocalDateTime getCreatedAt() { return createdAt; }
 }

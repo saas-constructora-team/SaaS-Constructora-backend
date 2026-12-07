@@ -142,6 +142,138 @@ public class PermissionManagementUseCase {
         return summaryOf(target, membership);
     }
 
+    /** Habilita a un MEMBER para gestionar el presupuesto del proyecto. */
+    @Transactional
+    public UserSummary enableProjectBudgetManagement(UUID tenantId, UUID userId) {
+        return changeProjectBudgetManagement(tenantId, userId, true);
+    }
+
+    /** Revoca el permiso de gestionar presupuesto del usuario indicado. */
+    @Transactional
+    public UserSummary disableProjectBudgetManagement(UUID tenantId, UUID userId) {
+        return changeProjectBudgetManagement(tenantId, userId, false);
+    }
+
+    /** Habilita a un MEMBER para ver inventario. */
+    @Transactional
+    public UserSummary enableInventoryView(UUID tenantId, UUID userId) {
+        return changeInventoryView(tenantId, userId, true);
+    }
+
+    /** Revoca el permiso de ver inventario del usuario indicado. */
+    @Transactional
+    public UserSummary disableInventoryView(UUID tenantId, UUID userId) {
+        return changeInventoryView(tenantId, userId, false);
+    }
+
+    /** Habilita a un MEMBER para ver costos de inventario/presupuesto. */
+    @Transactional
+    public UserSummary enableInventoryCostsView(UUID tenantId, UUID userId) {
+        return changeInventoryCostsView(tenantId, userId, true);
+    }
+
+    /** Revoca el permiso de ver costos de inventario del usuario indicado. */
+    @Transactional
+    public UserSummary disableInventoryCostsView(UUID tenantId, UUID userId) {
+        return changeInventoryCostsView(tenantId, userId, false);
+    }
+
+    /** Habilita a un MEMBER para gestionar compras de inventario. */
+    @Transactional
+    public UserSummary enableInventoryPurchasesManage(UUID tenantId, UUID userId) {
+        return changeInventoryPurchasesManage(tenantId, userId, true);
+    }
+
+    /** Revoca el permiso de gestionar compras de inventario del usuario indicado. */
+    @Transactional
+    public UserSummary disableInventoryPurchasesManage(UUID tenantId, UUID userId) {
+        return changeInventoryPurchasesManage(tenantId, userId, false);
+    }
+
+    /** Habilita a un MEMBER para registrar consumos de inventario. */
+    @Transactional
+    public UserSummary enableInventoryConsumptionRegister(UUID tenantId, UUID userId) {
+        return changeInventoryConsumptionRegister(tenantId, userId, true);
+    }
+
+    /** Revoca el permiso de registrar consumos del usuario indicado. */
+    @Transactional
+    public UserSummary disableInventoryConsumptionRegister(UUID tenantId, UUID userId) {
+        return changeInventoryConsumptionRegister(tenantId, userId, false);
+    }
+
+    /** Habilita a un MEMBER para reversar compras de inventario. */
+    @Transactional
+    public UserSummary enableInventoryPurchasesReverse(UUID tenantId, UUID userId) {
+        return changeInventoryPurchasesReverse(tenantId, userId, true);
+    }
+
+    /** Revoca el permiso de reversar compras del usuario indicado. */
+    @Transactional
+    public UserSummary disableInventoryPurchasesReverse(UUID tenantId, UUID userId) {
+        return changeInventoryPurchasesReverse(tenantId, userId, false);
+    }
+
+    private UserSummary changeProjectBudgetManagement(UUID tenantId, UUID userId, boolean allowed) {
+        UserSummary target = userQueryService.ensureBelongsToTenant(userId, tenantId);
+        Membership membership = requireMembership(tenantId, userId);
+        if (membership.isProjectBudgetManageAllowed() != allowed) {
+            membership = membership.withProjectBudgetManagePermission(allowed);
+            membershipRepository.save(membership);
+        }
+        return summaryOf(target, membership);
+    }
+
+    private UserSummary changeInventoryView(UUID tenantId, UUID userId, boolean allowed) {
+        UserSummary target = userQueryService.ensureBelongsToTenant(userId, tenantId);
+        Membership membership = requireMembership(tenantId, userId);
+        if (membership.isInventoryViewAllowed() != allowed) {
+            membership = membership.withInventoryViewPermission(allowed);
+            membershipRepository.save(membership);
+        }
+        return summaryOf(target, membership);
+    }
+
+    private UserSummary changeInventoryCostsView(UUID tenantId, UUID userId, boolean allowed) {
+        UserSummary target = userQueryService.ensureBelongsToTenant(userId, tenantId);
+        Membership membership = requireMembership(tenantId, userId);
+        if (membership.isInventoryCostsViewAllowed() != allowed) {
+            membership = membership.withInventoryCostsViewPermission(allowed);
+            membershipRepository.save(membership);
+        }
+        return summaryOf(target, membership);
+    }
+
+    private UserSummary changeInventoryPurchasesManage(UUID tenantId, UUID userId, boolean allowed) {
+        UserSummary target = userQueryService.ensureBelongsToTenant(userId, tenantId);
+        Membership membership = requireMembership(tenantId, userId);
+        if (membership.isInventoryPurchasesManageAllowed() != allowed) {
+            membership = membership.withInventoryPurchasesManagePermission(allowed);
+            membershipRepository.save(membership);
+        }
+        return summaryOf(target, membership);
+    }
+
+    private UserSummary changeInventoryConsumptionRegister(UUID tenantId, UUID userId, boolean allowed) {
+        UserSummary target = userQueryService.ensureBelongsToTenant(userId, tenantId);
+        Membership membership = requireMembership(tenantId, userId);
+        if (membership.isInventoryConsumptionRegisterAllowed() != allowed) {
+            membership = membership.withInventoryConsumptionRegisterPermission(allowed);
+            membershipRepository.save(membership);
+        }
+        return summaryOf(target, membership);
+    }
+
+    private UserSummary changeInventoryPurchasesReverse(UUID tenantId, UUID userId, boolean allowed) {
+        UserSummary target = userQueryService.ensureBelongsToTenant(userId, tenantId);
+        Membership membership = requireMembership(tenantId, userId);
+        if (membership.isInventoryPurchasesReverseAllowed() != allowed) {
+            membership = membership.withInventoryPurchasesReversePermission(allowed);
+            membershipRepository.save(membership);
+        }
+        return summaryOf(target, membership);
+    }
+
     private UserSummary changeSiteLogManagement(UUID tenantId, UUID userId, boolean allowed) {
         UserSummary target = userQueryService.ensureBelongsToTenant(userId, tenantId);
         Membership membership = requireMembership(tenantId, userId);
@@ -164,6 +296,8 @@ public class PermissionManagementUseCase {
         return new UserSummary(target.id(), target.email(), target.fullName(), target.username(),
                 membership.getRole(), target.active(), membership.canCreatePersonnel(),
                 membership.canViewAssignmentCandidates(), membership.canCreateTasks(),
-                membership.canManageSiteLog());
+                membership.canManageSiteLog(), membership.canViewInventory(), membership.canViewInventoryCosts(),
+                membership.canManageInventoryPurchases(), membership.canRegisterInventoryConsumption(),
+                membership.canReverseInventoryPurchases(), membership.canManageProjectBudget());
     }
 }

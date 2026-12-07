@@ -26,4 +26,16 @@ interface ActiveUserProjection {
     boolean getCanCreateTasks();
 
     boolean getCanManageSiteLog();
+
+    boolean getCanViewInventory();
+
+    boolean getCanViewInventoryCosts();
+
+    boolean getCanManageInventoryPurchases();
+
+    boolean getCanRegisterInventoryConsumption();
+
+    boolean getCanReverseInventoryPurchases();
+
+    boolean getCanManageProjectBudget();
 }

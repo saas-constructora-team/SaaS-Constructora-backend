@@ -64,6 +64,12 @@ public class Project {
     @Column(name = "estimated_budget_thousands", precision = 14, scale = 2)
     private BigDecimal estimatedBudgetThousands;
 
+    @Column(name = "approved_budget", precision = 19, scale = 2)
+    private BigDecimal approvedBudget;
+
+    @Column(name = "budget_currency", nullable = false, length = 3)
+    private String budgetCurrency = "COP";
+
     @Column(name = "estimated_start_date")
     private LocalDate estimatedStartDate;
 
@@ -119,7 +125,7 @@ public class Project {
     /** Constructor mínimo conservado para pruebas y usos internos. */
     public Project(UUID tenantId, String name, String clientName, String location) {
         this(tenantId, new ProjectDetails(name, clientName, location,
-                null, null, null, null, null, null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null,
                 false, false, false, false));
     }
 
@@ -153,6 +159,10 @@ public class Project {
         this.requiredSpaces = details.requiredSpaces();
         this.styleReferences = details.styleReferences();
         this.estimatedBudgetThousands = details.estimatedBudgetThousands();
+        this.approvedBudget = details.approvedBudget();
+        this.budgetCurrency = (details.budgetCurrency() == null || details.budgetCurrency().isBlank())
+                ? (this.budgetCurrency == null ? "COP" : this.budgetCurrency)
+                : details.budgetCurrency().trim().toUpperCase();
         this.estimatedStartDate = details.estimatedStartDate();
         this.estimatedDeliveryDate = details.estimatedDeliveryDate();
         this.lotOwnership = details.lotOwnership();
@@ -176,6 +186,13 @@ public class Project {
     public String getRequiredSpaces() { return requiredSpaces; }
     public String getStyleReferences() { return styleReferences; }
     public BigDecimal getEstimatedBudgetThousands() { return estimatedBudgetThousands; }
+    public BigDecimal getApprovedBudget() { return approvedBudget; }
+    public String getBudgetCurrency() { return budgetCurrency; }
+
+    public void configureApprovedBudget(BigDecimal approvedBudget, String currency) {
+        this.approvedBudget = approvedBudget;
+        this.budgetCurrency = (currency == null || currency.isBlank()) ? "COP" : currency.trim().toUpperCase();
+    }
     public LocalDate getEstimatedStartDate() { return estimatedStartDate; }
     public LocalDate getEstimatedDeliveryDate() { return estimatedDeliveryDate; }
     public LotOwnership getLotOwnership() { return lotOwnership; }

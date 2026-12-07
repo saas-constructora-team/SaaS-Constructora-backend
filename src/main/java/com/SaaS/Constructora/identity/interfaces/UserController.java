@@ -128,4 +128,77 @@ class UserController {
         return UserResponse.from(
                 permissionManagementUseCase.disableSiteLogManagement(user.tenantId(), userId));
     }
+
+
+    @PostMapping("/{userId}/project-budget-management/enable")
+    UserResponse enableProjectBudgetManagement(@CurrentUser AuthenticatedUser user, @PathVariable UUID userId) {
+        user.requireAdmin();
+        return UserResponse.from(permissionManagementUseCase.enableProjectBudgetManagement(user.tenantId(), userId));
+    }
+
+    @PostMapping("/{userId}/project-budget-management/disable")
+    UserResponse disableProjectBudgetManagement(@CurrentUser AuthenticatedUser user, @PathVariable UUID userId) {
+        user.requireAdmin();
+        return UserResponse.from(permissionManagementUseCase.disableProjectBudgetManagement(user.tenantId(), userId));
+    }
+
+    @PostMapping("/{userId}/inventory-view/enable")
+    UserResponse enableInventoryView(@CurrentUser AuthenticatedUser user, @PathVariable UUID userId) {
+        user.requireAdmin();
+        return UserResponse.from(permissionManagementUseCase.enableInventoryView(user.tenantId(), userId));
+    }
+
+    @PostMapping("/{userId}/inventory-view/disable")
+    UserResponse disableInventoryView(@CurrentUser AuthenticatedUser user, @PathVariable UUID userId) {
+        user.requireAdmin();
+        return UserResponse.from(permissionManagementUseCase.disableInventoryView(user.tenantId(), userId));
+    }
+
+    @PostMapping("/{userId}/inventory-costs-view/enable")
+    UserResponse enableInventoryCostsView(@CurrentUser AuthenticatedUser user, @PathVariable UUID userId) {
+        user.requireAdmin();
+        return UserResponse.from(permissionManagementUseCase.enableInventoryCostsView(user.tenantId(), userId));
+    }
+
+    @PostMapping("/{userId}/inventory-costs-view/disable")
+    UserResponse disableInventoryCostsView(@CurrentUser AuthenticatedUser user, @PathVariable UUID userId) {
+        user.requireAdmin();
+        return UserResponse.from(permissionManagementUseCase.disableInventoryCostsView(user.tenantId(), userId));
+    }
+
+    @PostMapping("/{userId}/inventory-purchases-manage/enable")
+    UserResponse enableInventoryPurchasesManage(@CurrentUser AuthenticatedUser user, @PathVariable UUID userId) {
+        user.requireAdmin();
+        return UserResponse.from(permissionManagementUseCase.enableInventoryPurchasesManage(user.tenantId(), userId));
+    }
+
+    @PostMapping("/{userId}/inventory-purchases-manage/disable")
+    UserResponse disableInventoryPurchasesManage(@CurrentUser AuthenticatedUser user, @PathVariable UUID userId) {
+        user.requireAdmin();
+        return UserResponse.from(permissionManagementUseCase.disableInventoryPurchasesManage(user.tenantId(), userId));
+    }
+
+    @PostMapping("/{userId}/inventory-consumption-register/enable")
+    UserResponse enableInventoryConsumptionRegister(@CurrentUser AuthenticatedUser user, @PathVariable UUID userId) {
+        user.requireAdmin();
+        return UserResponse.from(permissionManagementUseCase.enableInventoryConsumptionRegister(user.tenantId(), userId));
+    }
+
+    @PostMapping("/{userId}/inventory-consumption-register/disable")
+    UserResponse disableInventoryConsumptionRegister(@CurrentUser AuthenticatedUser user, @PathVariable UUID userId) {
+        user.requireAdmin();
+        return UserResponse.from(permissionManagementUseCase.disableInventoryConsumptionRegister(user.tenantId(), userId));
+    }
+
+    @PostMapping("/{userId}/inventory-purchases-reverse/enable")
+    UserResponse enableInventoryPurchasesReverse(@CurrentUser AuthenticatedUser user, @PathVariable UUID userId) {
+        user.requireAdmin();
+        return UserResponse.from(permissionManagementUseCase.enableInventoryPurchasesReverse(user.tenantId(), userId));
+    }
+
+    @PostMapping("/{userId}/inventory-purchases-reverse/disable")
+    UserResponse disableInventoryPurchasesReverse(@CurrentUser AuthenticatedUser user, @PathVariable UUID userId) {
+        user.requireAdmin();
+        return UserResponse.from(permissionManagementUseCase.disableInventoryPurchasesReverse(user.tenantId(), userId));
+    }
 }
