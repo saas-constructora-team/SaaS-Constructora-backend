@@ -29,7 +29,7 @@
         <springdoc.version>3.2.1</springdoc.version>
         <resend.version>4.31.0</resend.version>
         <!-- AWS SDK v2: Boot 4 no gestiona este BOM; se fija expl�citamente. -->
-        <aws.sdk.version>2.59.7</aws.sdk.version>
+        <aws.sdk.version>2.59.16</aws.sdk.version>
         <!-- Cobertura mínima de líneas exigida por jacoco:check en CI -->
         <jacoco.minimum.line.coverage>0.80</jacoco.minimum.line.coverage>
     </properties>
