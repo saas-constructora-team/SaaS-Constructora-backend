@@ -44,6 +44,14 @@ public class GlobalExceptionHandler {
                 .body(ApiError.of(status.value(), status.getReasonPhrase(), message));
     }
 
+    @ExceptionHandler(BusinessRuleException.class)
+    ResponseEntity<ApiError> handleBusiness(BusinessRuleException exception) {
+        HttpStatus status = exception.getStatus();
+        return ResponseEntity.status(status).body(ApiError.of(
+                status.value(), status.getReasonPhrase(), exception.getMessage(),
+                exception.getCode(), exception.getDetails()));
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<ApiError> handleConflict(DataIntegrityViolationException exception) {
         HttpStatus status = HttpStatus.CONFLICT;

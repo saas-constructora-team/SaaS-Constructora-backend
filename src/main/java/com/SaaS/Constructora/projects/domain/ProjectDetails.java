@@ -20,6 +20,8 @@ public record ProjectDetails(
         String requiredSpaces,
         String styleReferences,
         BigDecimal estimatedBudgetThousands,
+        BigDecimal approvedBudget,
+        String budgetCurrency,
         LocalDate estimatedStartDate,
         LocalDate estimatedDeliveryDate,
         LotOwnership lotOwnership,

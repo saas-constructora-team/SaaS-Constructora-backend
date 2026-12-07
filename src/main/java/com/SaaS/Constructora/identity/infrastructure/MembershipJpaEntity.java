@@ -42,6 +42,24 @@ class MembershipJpaEntity {
     @Column(name = "can_manage_site_log", nullable = false)
     private boolean canManageSiteLog;
 
+    @Column(name = "can_view_inventory", nullable = false)
+    private boolean canViewInventory;
+
+    @Column(name = "can_view_inventory_costs", nullable = false)
+    private boolean canViewInventoryCosts;
+
+    @Column(name = "can_manage_inventory_purchases", nullable = false)
+    private boolean canManageInventoryPurchases;
+
+    @Column(name = "can_register_inventory_consumption", nullable = false)
+    private boolean canRegisterInventoryConsumption;
+
+    @Column(name = "can_reverse_inventory_purchases", nullable = false)
+    private boolean canReverseInventoryPurchases;
+
+    @Column(name = "can_manage_project_budget", nullable = false)
+    private boolean canManageProjectBudget;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -82,6 +100,19 @@ class MembershipJpaEntity {
                         boolean active, boolean canCreatePersonnel,
                         boolean canViewAssignmentCandidates, boolean canCreateTasks,
                         boolean canManageSiteLog, LocalDateTime createdAt) {
+        this(id, userId, tenantId, role, status, active, canCreatePersonnel,
+                canViewAssignmentCandidates, canCreateTasks, canManageSiteLog,
+                false, false, false, false, false, false, createdAt);
+    }
+
+    MembershipJpaEntity(UUID id, UUID userId, UUID tenantId, Role role, MembershipStatus status,
+                        boolean active, boolean canCreatePersonnel,
+                        boolean canViewAssignmentCandidates, boolean canCreateTasks,
+                        boolean canManageSiteLog,
+                        boolean canViewInventory, boolean canViewInventoryCosts,
+                        boolean canManageInventoryPurchases, boolean canRegisterInventoryConsumption,
+                        boolean canReverseInventoryPurchases, boolean canManageProjectBudget,
+                        LocalDateTime createdAt) {
         this.id = id;
         this.userId = userId;
         this.tenantId = tenantId;
@@ -92,6 +123,12 @@ class MembershipJpaEntity {
         this.canViewAssignmentCandidates = canViewAssignmentCandidates;
         this.canCreateTasks = canCreateTasks;
         this.canManageSiteLog = canManageSiteLog;
+        this.canViewInventory = canViewInventory;
+        this.canViewInventoryCosts = canViewInventoryCosts;
+        this.canManageInventoryPurchases = canManageInventoryPurchases;
+        this.canRegisterInventoryConsumption = canRegisterInventoryConsumption;
+        this.canReverseInventoryPurchases = canReverseInventoryPurchases;
+        this.canManageProjectBudget = canManageProjectBudget;
         this.createdAt = createdAt;
     }
 
@@ -105,6 +142,12 @@ class MembershipJpaEntity {
     boolean isCanViewAssignmentCandidates() { return canViewAssignmentCandidates; }
     boolean isCanCreateTasks() { return canCreateTasks; }
     boolean isCanManageSiteLog() { return canManageSiteLog; }
+    boolean isCanViewInventory() { return canViewInventory; }
+    boolean isCanViewInventoryCosts() { return canViewInventoryCosts; }
+    boolean isCanManageInventoryPurchases() { return canManageInventoryPurchases; }
+    boolean isCanRegisterInventoryConsumption() { return canRegisterInventoryConsumption; }
+    boolean isCanReverseInventoryPurchases() { return canReverseInventoryPurchases; }
+    boolean isCanManageProjectBudget() { return canManageProjectBudget; }
     LocalDateTime getCreatedAt() { return createdAt; }
 
     void setActive(boolean active) { this.active = active; }
@@ -112,4 +155,10 @@ class MembershipJpaEntity {
     void setCanViewAssignmentCandidates(boolean canViewAssignmentCandidates) { this.canViewAssignmentCandidates = canViewAssignmentCandidates; }
     void setCanCreateTasks(boolean canCreateTasks) { this.canCreateTasks = canCreateTasks; }
     void setCanManageSiteLog(boolean canManageSiteLog) { this.canManageSiteLog = canManageSiteLog; }
+    void setCanViewInventory(boolean canViewInventory) { this.canViewInventory = canViewInventory; }
+    void setCanViewInventoryCosts(boolean canViewInventoryCosts) { this.canViewInventoryCosts = canViewInventoryCosts; }
+    void setCanManageInventoryPurchases(boolean canManageInventoryPurchases) { this.canManageInventoryPurchases = canManageInventoryPurchases; }
+    void setCanRegisterInventoryConsumption(boolean canRegisterInventoryConsumption) { this.canRegisterInventoryConsumption = canRegisterInventoryConsumption; }
+    void setCanReverseInventoryPurchases(boolean canReverseInventoryPurchases) { this.canReverseInventoryPurchases = canReverseInventoryPurchases; }
+    void setCanManageProjectBudget(boolean canManageProjectBudget) { this.canManageProjectBudget = canManageProjectBudget; }
 }

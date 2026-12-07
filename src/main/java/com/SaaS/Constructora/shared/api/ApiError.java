@@ -14,6 +14,10 @@ public record ApiError(Instant timestamp, int status, String error, String messa
         return new ApiError(Instant.now(), status, error, message, code, Map.of());
     }
 
+    public static ApiError of(int status, String error, String message, String code, Map<String, String> details) {
+        return new ApiError(Instant.now(), status, error, message, code, details == null ? Map.of() : details);
+    }
+
     public static ApiError validation(Map<String, String> details) {
         return new ApiError(Instant.now(), 400, "Bad Request",
                 "La solicitud contiene datos inválidos", "VALIDATION_ERROR", details);

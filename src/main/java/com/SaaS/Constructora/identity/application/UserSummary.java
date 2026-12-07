@@ -21,26 +21,38 @@ public record UserSummary(
         boolean canCreatePersonnel,
         boolean canViewAssignmentCandidates,
         boolean canCreateTasks,
-        boolean canManageSiteLog
+        boolean canManageSiteLog,
+        boolean canViewInventory,
+        boolean canViewInventoryCosts,
+        boolean canManageInventoryPurchases,
+        boolean canRegisterInventoryConsumption,
+        boolean canReverseInventoryPurchases,
+        boolean canManageProjectBudget
 ) {
     public UserSummary(UUID id, String email, String fullName, Role role, boolean active) {
         this(id, email, fullName, null, role, active, role.canCreatePersonnel(),
                 role.canViewAssignmentCandidates(), role.canCreateTasks(),
-                role.canManageSiteLog());
+                role.canManageSiteLog(), role.isAdmin(), role.isAdmin(), role.isAdmin(),
+                role.isAdmin(), role.isAdmin(), role.isAdmin());
     }
 
     public UserSummary(UUID id, String email, String fullName, Role role, boolean active,
                        boolean canCreatePersonnel, boolean canViewAssignmentCandidates,
                        boolean canCreateTasks) {
         this(id, email, fullName, null, role, active, canCreatePersonnel,
-                canViewAssignmentCandidates, canCreateTasks, role.canManageSiteLog());
+                canViewAssignmentCandidates, canCreateTasks, role.canManageSiteLog(),
+                role.isAdmin(), role.isAdmin(), role.isAdmin(), role.isAdmin(),
+                role.isAdmin(), role.isAdmin());
     }
 
     public static UserSummary from(User user, Membership membership) {
         return new UserSummary(user.getId(), user.getEmail(), user.getFullName(),
                 user.getUsername(), membership.getRole(), user.isActive(),
                 membership.canCreatePersonnel(), membership.canViewAssignmentCandidates(),
-                membership.canCreateTasks(), membership.canManageSiteLog());
+                membership.canCreateTasks(), membership.canManageSiteLog(),
+                membership.canViewInventory(), membership.canViewInventoryCosts(),
+                membership.canManageInventoryPurchases(), membership.canRegisterInventoryConsumption(),
+                membership.canReverseInventoryPurchases(), membership.canManageProjectBudget());
     }
 
     public boolean canManageAssignments() {

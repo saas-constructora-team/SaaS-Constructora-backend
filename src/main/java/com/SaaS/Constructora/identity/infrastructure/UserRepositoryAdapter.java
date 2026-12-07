@@ -105,6 +105,12 @@ class UserRepositoryAdapter implements UserRepository {
                 p.getRole().canCreatePersonnel() || p.getCanCreatePersonnel(),
                 p.getRole().canViewAssignmentCandidates() || p.getCanViewAssignmentCandidates(),
                 p.getRole().canCreateTasks() || p.getCanCreateTasks(),
-                p.getRole().canManageSiteLog() || p.getCanManageSiteLog());
+                p.getRole().canManageSiteLog() || p.getCanManageSiteLog(),
+                p.getRole().isAdmin() || p.getCanViewInventory(),
+                p.getRole().isAdmin() || p.getCanViewInventoryCosts(),
+                p.getRole().isAdmin() || p.getCanManageInventoryPurchases(),
+                p.getRole().isAdmin() || p.getCanRegisterInventoryConsumption(),
+                p.getRole().isAdmin() || p.getCanReverseInventoryPurchases(),
+                p.getRole().isAdmin() || p.getCanManageProjectBudget());
     }
 }

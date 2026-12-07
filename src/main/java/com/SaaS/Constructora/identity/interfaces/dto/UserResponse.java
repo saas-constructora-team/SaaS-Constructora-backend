@@ -14,12 +14,20 @@ public record UserResponse(
         boolean canCreatePersonnel,
         boolean canViewAssignmentCandidates,
         boolean canCreateTasks,
-        boolean canManageSiteLog
+        boolean canManageSiteLog,
+        boolean canViewInventory,
+        boolean canViewInventoryCosts,
+        boolean canManageInventoryPurchases,
+        boolean canRegisterInventoryConsumption,
+        boolean canReverseInventoryPurchases,
+        boolean canManageProjectBudget
 ) {
     public static UserResponse from(UserSummary user) {
         return new UserResponse(user.id(), user.email(), user.fullName(), user.username(),
                 user.role().name(), user.active(), user.canCreatePersonnel(),
                 user.canViewAssignmentCandidates(), user.canCreateTasks(),
-                user.canManageSiteLog());
+                user.canManageSiteLog(), user.canViewInventory(), user.canViewInventoryCosts(),
+                user.canManageInventoryPurchases(), user.canRegisterInventoryConsumption(),
+                user.canReverseInventoryPurchases(), user.canManageProjectBudget());
     }
 }

@@ -51,7 +51,14 @@ class MembershipRepositoryAdapter implements MembershipRepository {
                 membership.isPersonnelCreationAllowed(),
                 membership.isAssignmentCandidatesViewAllowed(),
                 membership.isTaskCreationAllowed(),
-                membership.isSiteLogManagementAllowed(), membership.getCreatedAt()));
+                membership.isSiteLogManagementAllowed(),
+                membership.isInventoryViewAllowed(),
+                membership.isInventoryCostsViewAllowed(),
+                membership.isInventoryPurchasesManageAllowed(),
+                membership.isInventoryConsumptionRegisterAllowed(),
+                membership.isInventoryPurchasesReverseAllowed(),
+                membership.isProjectBudgetManageAllowed(),
+                membership.getCreatedAt()));
     }
 
     @Override
@@ -63,6 +70,9 @@ class MembershipRepositoryAdapter implements MembershipRepository {
         return new Membership(e.getId(), e.getUserId(), e.getTenantId(), e.getRole(),
                 e.getStatus(), e.isActive(), e.isCanCreatePersonnel(),
                 e.isCanViewAssignmentCandidates(), e.isCanCreateTasks(),
-                e.isCanManageSiteLog(), e.getCreatedAt());
+                e.isCanManageSiteLog(), e.isCanViewInventory(), e.isCanViewInventoryCosts(),
+                e.isCanManageInventoryPurchases(), e.isCanRegisterInventoryConsumption(),
+                e.isCanReverseInventoryPurchases(), e.isCanManageProjectBudget(),
+                e.getCreatedAt());
     }
 }

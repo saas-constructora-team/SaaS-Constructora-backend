@@ -31,6 +31,9 @@ public record UpdateProjectRequest(
         @Size(max = 2000) String styleReferences,
         @DecimalMin(value = "0.0", message = "El presupuesto estimado no puede ser negativo")
         @Digits(integer = 12, fraction = 2) BigDecimal estimatedBudgetThousands,
+        @DecimalMin(value = "0.0", message = "El presupuesto aprobado no puede ser negativo")
+        @Digits(integer = 17, fraction = 2) BigDecimal approvedBudget,
+        @Size(max = 3, message = "La moneda debe tener 3 caracteres") String budgetCurrency,
         LocalDate estimatedStartDate,
         LocalDate estimatedDeliveryDate,
         LotOwnership lotOwnership,
@@ -42,13 +45,13 @@ public record UpdateProjectRequest(
     /** Constructor de compatibilidad para los campos originales. */
     public UpdateProjectRequest(String name, String clientName, String location) {
         this(name, clientName, location, null, null, null, null, null, null,
-                null, null, null, null, null, null, false, false, false, false);
+                null, null, null, null, null, null, null, null, false, false, false, false);
     }
 
     public ProjectDetails toDetails() {
         return new ProjectDetails(name, clientName, location, contactEmail, contactPhone,
                 projectType, propertyUse, estimatedArea, occupantCount, requiredSpaces,
-                styleReferences, estimatedBudgetThousands, estimatedStartDate, estimatedDeliveryDate,
+                styleReferences, estimatedBudgetThousands, approvedBudget, budgetCurrency, estimatedStartDate, estimatedDeliveryDate,
                 lotOwnership, Boolean.TRUE.equals(hasDeeds), Boolean.TRUE.equals(hasTopographicSurvey),
                 Boolean.TRUE.equals(hasPreviousPlans), Boolean.TRUE.equals(hasSitePhotos));
     }

@@ -1,7 +1,6 @@
 # ============================================================
 # CI — Constructora backend
-# - Push: unitarias (rápido)
-# - PR: unitarias + integración (Testcontainers)
+# - Push y PR: unitarias + integración (Testcontainers)
 # - Cobertura con umbral mínimo (jacoco:check)
 # - Artefactos: JAR, reportes de tests y cobertura
 # ============================================================
@@ -9,7 +8,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "chore/**", "feat/**", "refactor/**"]
+    branches: ["**"]
   pull_request:
     branches: [main]
 
@@ -48,12 +47,11 @@ jobs:
           retention-days: 14
 
   # ----------------------------------------------------------
-  # 2) Suite completa en PR y main: integración (Testcontainers),
+  # 2) Suite completa en cada push y PR: integración (Testcontainers),
   #    cobertura y umbral mínimo (jacoco:check)
   # ----------------------------------------------------------
   integration-tests:
     name: Integration tests + coverage
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

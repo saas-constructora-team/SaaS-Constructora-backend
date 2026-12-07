@@ -24,6 +24,8 @@ public record ProjectResponse(
         String requiredSpaces,
         String styleReferences,
         BigDecimal estimatedBudgetThousands,
+        BigDecimal approvedBudget,
+        String budgetCurrency,
         LocalDate estimatedStartDate,
         LocalDate estimatedDeliveryDate,
         LotOwnership lotOwnership,
@@ -40,7 +42,8 @@ public record ProjectResponse(
                 p.getId(), p.getTenantId(), p.getName(), p.getClientName(), p.getLocation(),
                 p.getContactEmail(), p.getContactPhone(), p.getProjectType(), p.getPropertyUse(),
                 p.getEstimatedArea(), p.getOccupantCount(), p.getRequiredSpaces(),
-                p.getStyleReferences(), p.getEstimatedBudgetThousands(), p.getEstimatedStartDate(),
+                p.getStyleReferences(), p.getEstimatedBudgetThousands(), p.getApprovedBudget(),
+                p.getBudgetCurrency(), p.getEstimatedStartDate(),
                 p.getEstimatedDeliveryDate(), p.getLotOwnership(), p.isHasDeeds(),
                 p.isHasTopographicSurvey(), p.isHasPreviousPlans(), p.isHasSitePhotos(),
                 p.getStatus(), p.getCreatedAt(), p.getCurrentStageId());

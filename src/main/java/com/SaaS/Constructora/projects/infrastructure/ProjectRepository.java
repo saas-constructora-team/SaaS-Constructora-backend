@@ -98,6 +98,10 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
 
     Optional<Project> findByIdAndTenantId(UUID id, UUID tenantId);
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Project p where p.id = :id and p.tenantId = :tenantId")
+    Optional<Project> findByIdAndTenantIdForUpdate(@Param("id") UUID id, @Param("tenantId") UUID tenantId);
+
     /** Proyectos visibles ya resueltos por el servicio, siempre filtrados por tenant. */
     List<Project> findByTenantIdAndIdIn(UUID tenantId, Collection<UUID> ids);
 }
