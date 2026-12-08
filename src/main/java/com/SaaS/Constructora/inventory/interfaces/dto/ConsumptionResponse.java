@@ -12,11 +12,12 @@ public record ConsumptionResponse(
         BigDecimal quantity,
         String reason,
         UUID stageId,
+        UUID taskId,
         UUID createdBy,
         Instant createdAt
 ) {
     public static ConsumptionResponse from(InventoryConsumptionEntity e) {
         return new ConsumptionResponse(e.getId(), e.getMaterialId(), e.getQuantity(), e.getReason(),
-                e.getStageId(), e.getCreatedBy(), e.getCreatedAt());
+                e.getStageId(), e.getTaskId(), e.getCreatedBy(), e.getCreatedAt());
     }
 }

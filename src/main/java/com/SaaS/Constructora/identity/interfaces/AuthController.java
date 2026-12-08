@@ -14,6 +14,7 @@ import com.SaaS.Constructora.identity.application.RegisterTenantResult;
 import com.SaaS.Constructora.identity.application.RegisterTenantUseCase;
 import com.SaaS.Constructora.identity.application.RequestPasswordResetUseCase;
 import com.SaaS.Constructora.identity.application.ResetPasswordUseCase;
+import com.SaaS.Constructora.identity.application.SwitchTenantUseCase;
 import com.SaaS.Constructora.identity.interfaces.dto.AcceptInvitationRequest;
 import com.SaaS.Constructora.identity.interfaces.dto.ForgotPasswordRequest;
 import com.SaaS.Constructora.identity.interfaces.dto.GoogleAuthRequest;
@@ -25,6 +26,9 @@ import com.SaaS.Constructora.identity.interfaces.dto.MessageResponse;
 import com.SaaS.Constructora.identity.interfaces.dto.RegisterTenantRequest;
 import com.SaaS.Constructora.identity.interfaces.dto.RegisterTenantResponse;
 import com.SaaS.Constructora.identity.interfaces.dto.ResetPasswordRequest;
+import com.SaaS.Constructora.identity.interfaces.dto.SwitchTenantRequest;
+import com.SaaS.Constructora.shared.security.AuthenticatedUser;
+import com.SaaS.Constructora.shared.security.CurrentUser;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -49,6 +53,7 @@ class AuthController {
     private final ResetPasswordUseCase resetPasswordUseCase;
     private final AcceptInvitationUseCase acceptInvitationUseCase;
     private final InvitationQueryService invitationQueryService;
+    private final SwitchTenantUseCase switchTenantUseCase;
     private final String googleClientId;
 
     AuthController(LoginUseCase loginUseCase, RegisterTenantUseCase registerTenantUseCase,
@@ -57,6 +62,7 @@ class AuthController {
                    ResetPasswordUseCase resetPasswordUseCase,
                    AcceptInvitationUseCase acceptInvitationUseCase,
                    InvitationQueryService invitationQueryService,
+                   SwitchTenantUseCase switchTenantUseCase,
                    @Value("${google.client-id:}") String googleClientId) {
         this.loginUseCase = loginUseCase;
         this.registerTenantUseCase = registerTenantUseCase;
@@ -65,6 +71,7 @@ class AuthController {
         this.resetPasswordUseCase = resetPasswordUseCase;
         this.acceptInvitationUseCase = acceptInvitationUseCase;
         this.invitationQueryService = invitationQueryService;
+        this.switchTenantUseCase = switchTenantUseCase;
         this.googleClientId = googleClientId;
     }
 
@@ -72,6 +79,16 @@ class AuthController {
     ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
         AuthenticationResult result = loginUseCase.login(
                 new LoginCommand(request.email(), request.password()));
+        return ResponseEntity.ok(LoginResponse.from(
+                result.accessToken(), result.expiresInSeconds(), result.user(), result.membership()));
+    }
+
+    /** Emite un JWT para otra empresa donde la cuenta tenga membresía activa. */
+    @PostMapping("/switch-tenant")
+    ResponseEntity<LoginResponse> switchTenant(@CurrentUser AuthenticatedUser user,
+                                               @Valid @RequestBody SwitchTenantRequest request) {
+        AuthenticationResult result = switchTenantUseCase.switchTenant(
+                user == null ? null : user.userId(), request.tenantId());
         return ResponseEntity.ok(LoginResponse.from(
                 result.accessToken(), result.expiresInSeconds(), result.user(), result.membership()));
     }

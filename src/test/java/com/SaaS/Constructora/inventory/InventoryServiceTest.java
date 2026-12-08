@@ -8,6 +8,8 @@ import com.SaaS.Constructora.inventory.interfaces.dto.*;
 import com.SaaS.Constructora.projects.infrastructure.Project;
 import com.SaaS.Constructora.projects.infrastructure.ProjectRepository;
 import com.SaaS.Constructora.projects.infrastructure.ProjectStageRepository;
+import com.SaaS.Constructora.projects.infrastructure.Task;
+import com.SaaS.Constructora.projects.infrastructure.TaskRepository;
 import com.SaaS.Constructora.sitelog.application.ports.SiteLogRecordRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,6 +42,7 @@ class InventoryServiceTest {
     private final InventoryIncomeJpaRepository incomes = mock(InventoryIncomeJpaRepository.class);
     private final ProjectRepository projects = mock(ProjectRepository.class);
     private final ProjectStageRepository stages = mock(ProjectStageRepository.class);
+    private final TaskRepository tasks = mock(TaskRepository.class);
     private final InventoryPermissionService permissions = mock(InventoryPermissionService.class);
     private final SiteLogRecordRepository siteLogRecords = mock(SiteLogRecordRepository.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
@@ -52,7 +55,7 @@ class InventoryServiceTest {
 
     @BeforeEach
     void setUp() {
-        reset(materials, purchases, consumptions, movements, expenses, incomes, projects, stages,
+        reset(materials, purchases, consumptions, movements, expenses, incomes, projects, stages, tasks,
             permissions, siteLogRecords, events);
         project = new Project(tenantId, "Proyecto", "Cliente", "Cali");
         project.configureApprovedBudget(new BigDecimal("1000"), "COP");
@@ -61,7 +64,7 @@ class InventoryServiceTest {
         when(expenses.sumAmountByTenantIdAndProjectId(any(), any())).thenReturn(BigDecimal.ZERO);
         when(incomes.sumAmountByTenantIdAndProjectId(any(), any())).thenReturn(BigDecimal.ZERO);
         service = new InventoryService(materials, purchases, consumptions, movements, expenses, incomes,
-                projects, stages, permissions, siteLogRecords, events);
+                projects, stages, tasks, permissions, siteLogRecords, events);
     }
 
     @Test
@@ -145,6 +148,25 @@ class InventoryServiceTest {
         assertNotNull(result);
         verify(consumptions).save(any(InventoryConsumptionEntity.class));
         verify(movements).save(any(InventoryMovementEntity.class));
+        }
+
+        @Test
+        void addConsumptionForTaskValidatesTaskAndLinksIt() {
+        var material = material("Cemento", "5");
+        UUID taskId = UUID.randomUUID();
+        Task task = new Task(tenantId, projectId, userId, "Tarea", null, UUID.randomUUID(), null, null, null);
+        // set id via reflection-like not needed; just stub by returning task from repo and ensuring projectId matches
+        when(materials.findByIdAndTenantIdAndProjectIdForUpdate(material.getId(), tenantId, projectId))
+            .thenReturn(Optional.of(material));
+        when(tasks.findByIdAndTenantId(taskId, tenantId)).thenReturn(Optional.of(task));
+
+        service.addConsumption(tenantId, projectId, material.getId(), userId, null,
+            new AddConsumptionRequest(new BigDecimal("2"), " Uso en tarea ", null, taskId, null), null);
+
+        var captor = org.mockito.ArgumentCaptor.forClass(InventoryConsumptionEntity.class);
+        verify(consumptions).save(captor.capture());
+        assertEquals(taskId, captor.getValue().getTaskId());
+        assertEquals(new BigDecimal("3.0000"), material.getAvailableQuantity());
         }
 
         @Test

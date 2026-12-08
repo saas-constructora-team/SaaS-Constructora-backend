@@ -3,6 +3,8 @@ package com.SaaS.Constructora.identity.infrastructure;
 import com.SaaS.Constructora.identity.application.ports.TenantRepository;
 import com.SaaS.Constructora.identity.domain.Tenant;
 import org.springframework.stereotype.Repository;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -21,6 +23,16 @@ class TenantRepositoryAdapter implements TenantRepository {
     @Override
     public boolean existsBySlug(String slug) {
         return repository.existsBySlug(slug);
+    }
+
+    @Override
+    public List<Tenant> findAllById(Collection<UUID> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return repository.findAllById(ids).stream()
+                .map(TenantRepositoryAdapter::toDomain)
+                .toList();
     }
 
     @Override

@@ -8,6 +8,7 @@ import com.SaaS.Constructora.inventory.interfaces.dto.*;
 import com.SaaS.Constructora.projects.infrastructure.Project;
 import com.SaaS.Constructora.projects.infrastructure.ProjectRepository;
 import com.SaaS.Constructora.projects.infrastructure.ProjectStageRepository;
+import com.SaaS.Constructora.projects.infrastructure.TaskRepository;
 import com.SaaS.Constructora.shared.api.BusinessRuleException;
 import com.SaaS.Constructora.shared.events.ProjectChanged;
 import com.SaaS.Constructora.sitelog.application.ports.SiteLogRecordRepository;
@@ -45,6 +46,7 @@ public class InventoryService {
     private final InventoryIncomeJpaRepository incomeRecords;
     private final ProjectRepository projects;
     private final ProjectStageRepository stages;
+    private final TaskRepository tasks;
     private final InventoryPermissionService permissions;
     private final SiteLogRecordRepository siteLogRecords;
     private final ApplicationEventPublisher events;
@@ -52,7 +54,7 @@ public class InventoryService {
     public InventoryService(InventoryMaterialJpaRepository materials, InventoryPurchaseJpaRepository purchases,
                             InventoryConsumptionJpaRepository consumptions, InventoryMovementJpaRepository movements,
                             InventoryExpenseJpaRepository expenseRecords, InventoryIncomeJpaRepository incomeRecords,
-                            ProjectRepository projects, ProjectStageRepository stages,
+                            ProjectRepository projects, ProjectStageRepository stages, TaskRepository tasks,
                             InventoryPermissionService permissions, SiteLogRecordRepository siteLogRecords,
                             ApplicationEventPublisher events) {
         this.materials = materials;
@@ -63,6 +65,7 @@ public class InventoryService {
         this.incomeRecords = incomeRecords;
         this.projects = projects;
         this.stages = stages;
+        this.tasks = tasks;
         this.permissions = permissions;
         this.siteLogRecords = siteLogRecords;
         this.events = events;
@@ -205,6 +208,13 @@ public class InventoryService {
             stages.findByIdAndTenantIdAndProjectId(request.stageId(), tenantId, projectId)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Etapa no encontrada"));
         }
+        if (request.taskId() != null) {
+            var task = tasks.findByIdAndTenantId(request.taskId(), tenantId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tarea no encontrada"));
+            if (!task.getProjectId().equals(projectId)) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Tarea no encontrada");
+            }
+        }
         BigDecimal qty = scaleQty(request.quantity());
         if (material.getAvailableQuantity().compareTo(qty) < 0) {
             throw new BusinessRuleException(HttpStatus.CONFLICT, "INSUFFICIENT_STOCK",
@@ -214,7 +224,7 @@ public class InventoryService {
         material.removeStock(qty, now);
         materials.save(material);
         InventoryConsumptionEntity consumption = new InventoryConsumptionEntity(UUID.randomUUID(), tenantId, projectId, materialId,
-                qty, request.reason().trim(), request.stageId(), userId, now, key);
+                qty, request.reason().trim(), request.stageId(), request.taskId(), userId, now, key);
         consumptions.save(consumption);
         movements.save(movement(tenantId, projectId, materialId, InventoryMovementType.CONSUMPTION, qty, null, null, userId, now, null, consumption.getId(), request.reason().trim()));
         events.publishEvent(ProjectChanged.of(tenantId, projectId, ProjectChanged.INVENTORY, materialId, userId));
@@ -336,6 +346,7 @@ public class InventoryService {
         if (!existing.getMaterialId().equals(materialId)) throw idempotencyConflict();
         if (existing.getQuantity().compareTo(scaleQty(request.quantity())) != 0
                 || !Objects.equals(existing.getStageId(), request.stageId())
+                || !Objects.equals(existing.getTaskId(), request.taskId())
                 || !existing.getReason().equals(request.reason().trim())) {
             throw idempotencyConflict();
         }
