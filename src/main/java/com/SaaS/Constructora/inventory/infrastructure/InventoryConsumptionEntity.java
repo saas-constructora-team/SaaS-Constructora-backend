@@ -30,6 +30,9 @@ public class InventoryConsumptionEntity {
     @Column(name = "stage_id")
     private UUID stageId;
 
+    @Column(name = "task_id")
+    private UUID taskId;
+
     @Column(name = "created_by", nullable = false, updatable = false)
     private UUID createdBy;
 
@@ -44,6 +47,12 @@ public class InventoryConsumptionEntity {
     public InventoryConsumptionEntity(UUID id, UUID tenantId, UUID projectId, UUID materialId,
                                       BigDecimal quantity, String reason, UUID stageId,
                                       UUID createdBy, Instant createdAt, String idempotencyKey) {
+        this(id, tenantId, projectId, materialId, quantity, reason, stageId, null, createdBy, createdAt, idempotencyKey);
+    }
+
+    public InventoryConsumptionEntity(UUID id, UUID tenantId, UUID projectId, UUID materialId,
+                                      BigDecimal quantity, String reason, UUID stageId, UUID taskId,
+                                      UUID createdBy, Instant createdAt, String idempotencyKey) {
         this.id = id;
         this.tenantId = tenantId;
         this.projectId = projectId;
@@ -51,6 +60,7 @@ public class InventoryConsumptionEntity {
         this.quantity = quantity;
         this.reason = reason;
         this.stageId = stageId;
+        this.taskId = taskId;
         this.createdBy = createdBy;
         this.createdAt = createdAt;
         this.idempotencyKey = idempotencyKey;
@@ -63,6 +73,7 @@ public class InventoryConsumptionEntity {
     public BigDecimal getQuantity() { return quantity; }
     public String getReason() { return reason; }
     public UUID getStageId() { return stageId; }
+    public UUID getTaskId() { return taskId; }
     public UUID getCreatedBy() { return createdBy; }
     public Instant getCreatedAt() { return createdAt; }
     public String getIdempotencyKey() { return idempotencyKey; }

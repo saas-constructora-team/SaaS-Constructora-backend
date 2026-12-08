@@ -11,15 +11,20 @@ import com.SaaS.Constructora.identity.application.RegisterTenantResult;
 import com.SaaS.Constructora.identity.application.RegisterTenantUseCase;
 import com.SaaS.Constructora.identity.application.RequestPasswordResetUseCase;
 import com.SaaS.Constructora.identity.application.ResetPasswordUseCase;
+import com.SaaS.Constructora.identity.application.SwitchTenantUseCase;
 import com.SaaS.Constructora.identity.domain.Membership;
 import com.SaaS.Constructora.identity.domain.Role;
 import com.SaaS.Constructora.identity.domain.Tenant;
 import com.SaaS.Constructora.identity.domain.User;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -63,6 +68,9 @@ class AuthControllerTest {
 
     @MockitoBean
     private InvitationQueryService invitationQueryService;
+
+    @MockitoBean
+    private SwitchTenantUseCase switchTenantUseCase;
 
     @Test
     void googleClientIdDevuelveElValorConfigurado() throws Exception {
@@ -112,6 +120,40 @@ class AuthControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"\",\"password\":\"\"}"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
+
+    @Test
+    void switchTenantConMembresiaActivaDevuelveToken() throws Exception {
+        UUID userId = UUID.randomUUID();
+        UUID currentTenantId = UUID.randomUUID();
+        UUID targetTenantId = UUID.randomUUID();
+        LocalDateTime now = LocalDateTime.now();
+        User user = new User(userId, "admin@demo.com", "Administrador Demo", "hash", true, now);
+        Membership membership = new Membership(UUID.randomUUID(), userId, targetTenantId, Role.ADMIN, true, now);
+        when(switchTenantUseCase.switchTenant(userId, targetTenantId))
+                .thenReturn(new AuthenticationResult("jwt-switched", 3600, user, membership));
+
+        Jwt jwt = Jwt.withTokenValue("token")
+                .header("alg", "none")
+                .subject(userId.toString())
+                .claim("tenant_id", currentTenantId.toString())
+                .claim("role", "MEMBER")
+                .claim("email", "admin@demo.com")
+                .build();
+        SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(jwt));
+
+        mockMvc.perform(post("/api/auth/switch-tenant")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"tenantId\":\"" + targetTenantId + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").value("jwt-switched"))
+                .andExpect(jsonPath("$.user.tenantId").value(targetTenantId.toString()))
+                .andExpect(jsonPath("$.user.role").value("ADMIN"));
     }
 
     @Test
