@@ -12,6 +12,7 @@ import com.SaaS.Constructora.identity.domain.MembershipStatus;
 import com.SaaS.Constructora.identity.domain.Role;
 import com.SaaS.Constructora.identity.domain.Tenant;
 import com.SaaS.Constructora.identity.domain.User;
+import com.SaaS.Constructora.shared.events.MembershipActivated;
 import com.SaaS.Constructora.shared.events.MembershipRevoked;
 import com.SaaS.Constructora.shared.security.TokenHasher;
 import org.slf4j.Logger;
@@ -119,11 +120,17 @@ public class InviteMembershipUseCase {
             if (existingMembership.isPresent()) {
                 membership = existingMembership.get();
                 if (membership.isAccessible()) {
-                    throw new ResponseStatusException(HttpStatus.CONFLICT,
-                            "La persona ya es miembro activo de esta empresa");
+                    if (projectId == null) {
+                        throw new ResponseStatusException(HttpStatus.CONFLICT,
+                                "La persona ya es miembro activo de esta empresa");
+                    }
+                    // Ya es miembro activo de la empresa: no se re-invita ni se revoca acceso.
+                    // Se genera una invitación para el proyecto solicitado y se envía el correo;
+                    // al aceptar se materializa la asignación (MembershipActivated).
+                } else {
+                    membership = membership.withRole(role).reinvited();
+                    revoked = true;
                 }
-                membership = membership.withRole(role).reinvited();
-                revoked = true;
             } else {
                 membership = Membership.invited(
                         UUID.randomUUID(), user.getId(), tenantId, role, false, now);
