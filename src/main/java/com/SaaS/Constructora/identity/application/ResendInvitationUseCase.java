@@ -24,6 +24,9 @@ import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Reenvía la invitación de una membresía todavía pendiente. Invalida el token
@@ -34,6 +37,7 @@ public class ResendInvitationUseCase {
 
     private static final Logger log = LoggerFactory.getLogger(ResendInvitationUseCase.class);
     private static final int MAX_TTL_HOURS = 24 * 30;
+    private static final long DEFAULT_EMAIL_SEND_TIMEOUT_SECONDS = 12;
 
     private final PersonnelPermissionService permissionService;
     private final MembershipRepository membershipRepository;
@@ -45,6 +49,7 @@ public class ResendInvitationUseCase {
     private final InvitationGate invitationGate;
     private final String baseUrl;
     private final long ttlHours;
+    private final long emailSendTimeoutSeconds;
     private final SecureRandom random = new SecureRandom();
 
     public ResendInvitationUseCase(PersonnelPermissionService permissionService,
@@ -56,7 +61,8 @@ public class ResendInvitationUseCase {
                                    TokenHasher tokenHasher,
                                    InvitationGate invitationGate,
                                    @Value("${app.invitation.base-url:http://localhost:3000}") String baseUrl,
-                                   @Value("${app.invitation.ttl-hours:72}") long ttlHours) {
+                                   @Value("${app.invitation.ttl-hours:72}") long ttlHours,
+                                   @Value("${app.invitation.email-send-timeout-seconds:" + DEFAULT_EMAIL_SEND_TIMEOUT_SECONDS + "}") long emailSendTimeoutSeconds) {
         this.permissionService = permissionService;
         this.membershipRepository = membershipRepository;
         this.invitationRepository = invitationRepository;
@@ -67,6 +73,9 @@ public class ResendInvitationUseCase {
         this.invitationGate = invitationGate;
         this.baseUrl = baseUrl;
         this.ttlHours = Math.max(1, Math.min(ttlHours, MAX_TTL_HOURS));
+        this.emailSendTimeoutSeconds = emailSendTimeoutSeconds > 0
+                ? emailSendTimeoutSeconds
+                : DEFAULT_EMAIL_SEND_TIMEOUT_SECONDS;
     }
 
     @Transactional
@@ -103,8 +112,8 @@ public class ResendInvitationUseCase {
                 projectId, tokenHasher.hash(rawToken), expiresAt, null, false, now));
 
         String inviteLink = baseUrl + "/invitations/accept?token=" + rawToken;
-        EmailSendResult emailResult = emailSender.sendInvitationEmail(user.getEmail(), user.getFullName(), tenant.getName(),
-                inviteLink, ttlHours);
+        EmailSendResult emailResult = sendInvitationEmail(user.getEmail(), user.getFullName(), tenant.getName(),
+                inviteLink, ttlHours, membershipId, "Reenvío");
         if (!emailResult.isDelivered()) {
             log.error("[EMAIL] Reenvío registrado pero correo NO enviado a {} (membershipId={}): {}",
                     user.getEmail(), membershipId, emailResult.error());
@@ -113,6 +122,37 @@ public class ResendInvitationUseCase {
         return new InvitationIssued(membershipId, user.getId(), user.getEmail(),
                 user.getFullName(), user.getUsername(), tenant.getName(), MembershipStatus.INVITED, expiresAt,
                 emailResult.isDelivered(), emailResult.error());
+    }
+
+    private EmailSendResult sendInvitationEmail(String email, String fullName, String companyName,
+                                                String inviteLink, long ttlHours, UUID membershipId,
+                                                String operation) {
+        CompletableFuture<EmailSendResult> future = CompletableFuture.supplyAsync(
+                () -> emailSender.sendInvitationEmail(email, fullName, companyName, inviteLink, ttlHours));
+        try {
+            return future.get(emailSendTimeoutSeconds, TimeUnit.SECONDS);
+        } catch (java.util.concurrent.TimeoutException e) {
+            future.cancel(true);
+            log.error("[EMAIL] {} excedió {}s esperando al proveedor para {} (membershipId={})",
+                    operation, emailSendTimeoutSeconds, email, membershipId, e);
+            return EmailSendResult.failed("Tiempo de espera agotado al contactar al proveedor de correo");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            future.cancel(true);
+            log.error("[EMAIL] {} interrumpida mientras enviaba a {} (membershipId={})",
+                    operation, email, membershipId, e);
+            return EmailSendResult.failed("Envío de correo interrumpido");
+        } catch (java.util.concurrent.ExecutionException e) {
+            Throwable cause = e.getCause() == null ? e : e.getCause();
+            log.error("[EMAIL] {} falló al enviar a {} (membershipId={}): {}",
+                    operation, email, membershipId, cause.getMessage(), cause);
+            return EmailSendResult.failed("Fallo inesperado al enviar correo: " + cause.getMessage());
+        } catch (CompletionException e) {
+            Throwable cause = e.getCause() == null ? e : e.getCause();
+            log.error("[EMAIL] {} falló al enviar a {} (membershipId={}): {}",
+                    operation, email, membershipId, cause.getMessage(), cause);
+            return EmailSendResult.failed("Fallo inesperado al enviar correo: " + cause.getMessage());
+        }
     }
 
     private String randomUrlSafeToken() {
