@@ -60,10 +60,10 @@ public class InviteWorkerUseCase {
             projectTenantPort.ensureBelongsToTenant(request.projectId(), tenantId);
         }
         String positionName = resolvePositionName(tenantId, request.position());
+        // La validación de unicidad de username (excluyendo al propio usuario) la
+        // realiza InviteMembershipUseCase; aquí no se rechaza para permitir re-invitar
+        // a una cuenta existente que ya tiene ese mismo username.
         String username = User.normalizeUsername(request.username());
-        if (username != null && userRepository.existsByUsernameIgnoreCase(username)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "El username ya está en uso");
-        }
 
         InvitationIssued issued = inviteMembershipUseCase.invite(
                 tenantId, actorId, request.email(), request.fullName(), username, request.projectId());

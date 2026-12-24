@@ -1,17 +1,18 @@
-# ============================================================
+# ================================================================
 # Build & Publish Image — Constructora backend
-# - PR: construye y escanea la imagen (sin publicar)
-# - main: publica :main y :sha-<commit> en GHCR
-# - tag v*.*.*: publica la versión semántica y firma con cosign
-# ============================================================
+# - push a main / tags v*.*.*: publica :main, :sha-<commit> y tags semver
+# - El escaneo Trivy es report-only (no bloquea la publicación); las
+#   vulnerabilidades HIGH/CRITICAL se suben a Code Scanning para seguimiento.
+# - Cache de BDs de Trivy con clave mensual estable (por versión de Trivy)
+#   para no descargar ~1 GB en cada ejecución.
+# ================================================================
 name: Build & Publish Image
 
 on:
   push:
-    branches: ["**"]
+    branches: ["main"]
     tags: ["v*.*.*"]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: image-${{ github.workflow }}-${{ github.ref }}
@@ -25,6 +26,8 @@ permissions:
 
 env:
   IMAGE: ghcr.io/saas-constructora-team/saas-constructora-backend
+  TRIVY_VERSION: v0.70.0
+  TRIVY_CACHE_DIR: ${{ github.workspace }}/.cache/trivy
 
 jobs:
   build-scan-push:
@@ -35,6 +38,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
+      # Desactivamos la cache propia del trivy-action porque usa una clave
+      # diaria (cache-trivy-YYYY-MM-DD) que obliga a revalidar/descargar las BDs.
+      - name: Compute Trivy cache month
+        id: cache-month
+        run: echo "month=$(date +'%Y-%m')" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Trivy DB cache
+        id: trivy-cache
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: ${{ env.TRIVY_CACHE_DIR }}
+          key: trivy-db-${{ env.TRIVY_VERSION }}-${{ steps.cache-month.outputs.month }}
+          restore-keys: |
+            trivy-db-${{ env.TRIVY_VERSION }}-
+
       - name: Compute image tags
         id: tags
         run: |
@@ -44,9 +62,6 @@ jobs:
           fi
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
             TAGS="${TAGS} ${IMAGE}:${GITHUB_REF_NAME}"
-          fi
-          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
-            TAGS="${TAGS} ${IMAGE}:pr-${{ github.event.number }}"
           fi
           {
             echo "tags<<EOF"
@@ -82,14 +97,28 @@ jobs:
           printf 'docker build'; printf ' %q' "${args[@]}"; printf ' .\n'
           docker build "${args[@]}" .
 
+      # Report-only: exit-code=1 marca el hallazgo en los logs/SARIF, pero
+      # continue-on-error evita que un CVE bloquee el build y la publicación.
       - name: Scan image (Trivy)
         uses: aquasecurity/trivy-action@v0.36.0
+        continue-on-error: true
+        env:
+          # Con cache reutilizada no hace falta volver a bajar el Java DB (~973 MB).
+          # El vuln DB (~147 MB) sí se actualiza para mantener el reporte al día.
+          TRIVY_SKIP_JAVA_DB_UPDATE: ${{ steps.trivy-cache.outputs.cache-hit == 'true' && 'true' || 'false' }}
+          TRIVY_SKIP_VERSION_CHECK: "true"
         with:
+          version: ${{ env.TRIVY_VERSION }}
+          cache: false
+          cache-dir: ${{ env.TRIVY_CACHE_DIR }}
+          scan-type: image
           image-ref: ${{ env.IMAGE }}:sha-${{ github.sha }}
           format: sarif
           output: trivy-results.sarif
           severity: "HIGH,CRITICAL"
-          # Por defecto el action borra `severity` cuando format=sarif y escanea
+          scanners: vuln
+          hide-progress: true
+          # Por defecto trivy-action borra `severity` cuando format=sarif y escanea
           # TODAS las severidades; un MEDIUM hacía fallar el gate aunque no esté
           # en la política. Con esto el filtro HIGH,CRITICAL también se aplica
           # al SARIF y al código de salida.

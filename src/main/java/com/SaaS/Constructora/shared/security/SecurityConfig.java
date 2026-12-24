@@ -76,7 +76,9 @@ public class SecurityConfig {
     SecurityFilterChain apiSecurity(HttpSecurity http, ObjectMapper objectMapper) throws Exception {
         http
             .cors(Customizer.withDefaults())
-            .csrf(csrf -> csrf.disable())
+            // API stateless con autenticación Bearer JWT (sin cookies ni sesión).
+            // CSRF protege flujos basados en cookies; no aplica aquí y se deshabilita intencionalmente.
+            .csrf(csrf -> csrf.disable()) // codeql[java/spring-disabled-csrf-protection]
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**", "/error", "/actuator/**",

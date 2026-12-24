@@ -1,5 +1,6 @@
+# syntax=docker/dockerfile:1
 # ===============================================================
-# Dockerfile — Constructora backend (Spring Boot 4.1.2, JDK 25)
+# Dockerfile — Constructora backend (Spring Boot 4.2.0, JDK 25)
 # Multi-stage: build (Maven) -> runtime (JRE, usuario no-root)
 # Listo para desplegar como Web Service de Render (Docker).
 # ===============================================================
@@ -13,10 +14,12 @@ WORKDIR /build
 # Cachea dependencias: solo se invalidan si cambia el pom
 COPY --chmod=755 mvnw pom.xml ./
 COPY .mvn/ .mvn/
-RUN ./mvnw -B -ntp dependency:go-offline
+RUN --mount=type=cache,target=/root/.m2 \
+    ./mvnw -B -ntp dependency:go-offline
 
 COPY src/ src/
-RUN ./mvnw -B -ntp package -DskipTests
+RUN --mount=type=cache,target=/root/.m2 \
+    ./mvnw -B -ntp package -DskipTests
 
 # ---------------------------------------------------------------
 # Stage 2: runtime

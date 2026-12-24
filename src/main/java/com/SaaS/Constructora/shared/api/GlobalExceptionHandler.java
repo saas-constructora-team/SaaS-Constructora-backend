@@ -54,10 +54,54 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<ApiError> handleConflict(DataIntegrityViolationException exception) {
+        log.warn("Conflicto de integridad de datos", exception);
         HttpStatus status = HttpStatus.CONFLICT;
+        String message = conflictMessage(exception);
         return ResponseEntity.status(status)
-                .body(ApiError.of(status.value(), status.getReasonPhrase(),
-                        "La operación entra en conflicto con un recurso existente", "CONFLICT"));
+                .body(ApiError.of(status.value(), status.getReasonPhrase(), message, "CONFLICT"));
+    }
+
+    private String conflictMessage(DataIntegrityViolationException exception) {
+        String constraint = constraintName(exception);
+        if (constraint != null) {
+            return switch (constraint) {
+                case "fk_tasks_status" -> "El estado seleccionado ya no es válido. Actualiza la página e inténtalo de nuevo.";
+                case "fk_tasks_area" -> "El área seleccionada ya no es válida. Actualiza la página e inténtalo de nuevo.";
+                case "fk_tasks_stage" -> "La etapa seleccionada ya no es válida. Actualiza la página e inténtalo de nuevo.";
+                case "fk_tasks_assignee" -> "El responsable seleccionado ya no está asignado al proyecto.";
+                case "fk_tasks_validator" -> "El validador seleccionado ya no está asignado al proyecto.";
+                case "tasks_project_id_fkey" -> "El proyecto seleccionado ya no es válido.";
+                default -> "La operación entra en conflicto con un recurso existente. Actualiza la página e inténtalo de nuevo.";
+            };
+        }
+        String lower = exception.getMostSpecificCause() != null
+                ? String.valueOf(exception.getMostSpecificCause().getMessage()).toLowerCase()
+                : "";
+        if (lower.contains("foreign key") || lower.contains("llave foránea") || lower.contains("fk_")) {
+            return "Una referencia seleccionada ya no es válida. Actualiza la página e inténtalo de nuevo.";
+        }
+        if (lower.contains("not-null") || lower.contains("not null") || lower.contains("nulo")) {
+            return "Falta información obligatoria para guardar los cambios. Revisa el formulario.";
+        }
+        return "La operación entra en conflicto con un recurso existente. Actualiza la página e inténtalo de nuevo.";
+    }
+
+    private String constraintName(Throwable throwable) {
+        Throwable current = throwable;
+        while (current != null) {
+            if (current instanceof org.hibernate.exception.ConstraintViolationException cve) {
+                return cve.getConstraintName();
+            }
+            try {
+                java.lang.reflect.Method m = current.getClass().getMethod("getConstraintName");
+                Object value = m.invoke(current);
+                if (value instanceof String s && !s.isBlank()) return s;
+            } catch (ReflectiveOperationException ignored) {
+                // not a constraint violation exception
+            }
+            current = current.getCause();
+        }
+        return null;
     }
 
     @ExceptionHandler(OptimisticLockingFailureException.class)
