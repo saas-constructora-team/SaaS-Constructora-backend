@@ -26,8 +26,10 @@ import com.SaaS.Constructora.projects.interfaces.TaskResponse;
 
 import com.SaaS.Constructora.identity.application.TaskCreationPermissionService;
 import com.SaaS.Constructora.identity.domain.Role;
+import com.SaaS.Constructora.shared.events.ProjectChanged;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -64,8 +66,9 @@ class TaskServiceTest {
     private final ProjectAssignmentRepository assignmentRepository =
             mock(ProjectAssignmentRepository.class);
     private final ProjectStageRepository stageRepository = mock(ProjectStageRepository.class);
+    private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     private final TaskService service = new TaskService(repository, projectService, permissionService,
-            statusRepository, areaRepository, assignmentRepository, stageRepository);
+            statusRepository, areaRepository, assignmentRepository, stageRepository, events);
 
     private final UUID tenantId = UUID.randomUUID();
     private final UUID projectId = UUID.randomUUID();
@@ -617,5 +620,199 @@ class TaskServiceTest {
         assertEquals("Reciente", board.tasks().getFirst().title());
         assertTrue(board.truncated());
         verify(projectService).ensureUserCanAccessProject(projectId, tenantId, userId, Role.MEMBER);
+    }
+
+    // ---- Avisos ProjectChanged(TASK) y changeStatus / get (kanban-realtime-sync) ----
+
+    private void assertTaskChanged(UUID entityId) {
+        ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
+        verify(events).publishEvent(captor.capture());
+        ProjectChanged event = (ProjectChanged) captor.getValue();
+        assertEquals(ProjectChanged.TASK, event.section());
+        assertEquals(tenantId, event.tenantId());
+        assertEquals(projectId, event.projectId());
+        assertEquals(entityId, event.entityId());
+        assertEquals(userId, event.actorUserId());
+    }
+
+    private Task existingTask(TaskStatus status) {
+        return new Task(tenantId, projectId, UUID.randomUUID(), "Tarea", "Descripción",
+                LocalDate.of(2026, 12, 31), new TaskAreaDetails(), status.getId(),
+                null, null, null, UUID.randomUUID());
+    }
+
+    @Test
+    void createPublicaAvisoTaskConLosMetadatos() {
+        when(statusRepository.findByTenantIdAndProjectIdAndDefaultStatusTrue(tenantId, projectId))
+                .thenReturn(Optional.of(status()));
+        when(repository.save(any(Task.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        TaskResponse response = service.create(tenantId, projectId, userId, Role.ADMIN,
+                new CreateTaskRequest("Tarea", null));
+
+        assertTaskChanged(response.id());
+    }
+
+    @Test
+    void updatePublicaAvisoTaskConLosMetadatos() {
+        TaskStatus status = status();
+        Task task = existingTask(status);
+        when(repository.findByIdAndTenantId(task.getId(), tenantId)).thenReturn(Optional.of(task));
+        when(statusRepository.findByTenantIdAndProjectIdAndDefaultStatusTrue(tenantId, projectId))
+                .thenReturn(Optional.of(status));
+        when(statusRepository.findByIdAndTenantIdAndProjectId(status.getId(), tenantId, projectId))
+                .thenReturn(Optional.of(status));
+        when(repository.save(any(Task.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        service.update(tenantId, task.getId(), userId, Role.ADMIN,
+                new CreateTaskRequest("Nuevo título", null, null, null, null, null,
+                        null, null, task.getStageId()));
+
+        assertTaskChanged(task.getId());
+    }
+
+    @Test
+    void moveToStagePublicaAvisoTaskConLosMetadatos() {
+        TaskStatus status = status();
+        Task task = existingTask(status);
+        when(repository.findByIdAndTenantId(task.getId(), tenantId)).thenReturn(Optional.of(task));
+        when(repository.save(any(Task.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(statusRepository.findByIdAndTenantIdAndProjectId(status.getId(), tenantId, projectId))
+                .thenReturn(Optional.of(status));
+
+        service.moveToStage(tenantId, task.getId(), userId, Role.ADMIN, UUID.randomUUID());
+
+        assertTaskChanged(task.getId());
+    }
+
+    @Test
+    void changeStatusPublicaAvisoTaskYConservaLosDemasCampos() {
+        TaskStatus oldStatus = status();
+        TaskStatus newStatus = new TaskStatus(tenantId, projectId, "En curso", "#F59E0B", 2, false);
+        Task task = existingTask(oldStatus);
+        when(repository.findByIdAndTenantId(task.getId(), tenantId)).thenReturn(Optional.of(task));
+        when(statusRepository.findByIdAndTenantIdAndProjectId(newStatus.getId(), tenantId, projectId))
+                .thenReturn(Optional.of(newStatus));
+        when(statusRepository.findByIdAndTenantIdAndProjectId(oldStatus.getId(), tenantId, projectId))
+                .thenReturn(Optional.of(oldStatus));
+        when(repository.save(any(Task.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        UUID stageId = task.getStageId();
+
+        TaskResponse response = service.changeStatus(
+                tenantId, task.getId(), userId, Role.MEMBER, newStatus.getId());
+
+        assertEquals(newStatus.getId(), response.status().id());
+        assertEquals(task.getId(), response.id());
+        assertEquals("Tarea", response.title());
+        assertEquals("Descripción", response.description());
+        assertEquals(LocalDate.of(2026, 12, 31), response.fechaFinPrevista());
+        assertEquals(stageId, response.stageId());
+        assertEquals(projectId, response.projectId());
+        assertEquals(newStatus.getId(), task.getStatusId());
+        assertEquals("Tarea", task.getTitle());
+        assertEquals(stageId, task.getStageId());
+        verify(permissionService).requireCanCreateTasks(tenantId, userId);
+        verify(projectService).ensureUserCanAccessProject(projectId, tenantId, userId, Role.MEMBER);
+        assertTaskChanged(task.getId());
+    }
+
+    @Test
+    void changeStatusDevuelve404ConEstadoDeOtroProyectoOTenant() {
+        Task task = existingTask(status());
+        UUID foreignStatusId = UUID.randomUUID();
+        when(repository.findByIdAndTenantId(task.getId(), tenantId)).thenReturn(Optional.of(task));
+        when(statusRepository.findByIdAndTenantIdAndProjectId(foreignStatusId, tenantId, projectId))
+                .thenReturn(Optional.empty());
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> service.changeStatus(tenantId, task.getId(), userId, Role.ADMIN, foreignStatusId));
+
+        assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
+        verify(repository, never()).save(any(Task.class));
+        verifyNoInteractions(events);
+    }
+
+    @Test
+    void changeStatusRechazaSinPermisoYNoPublica() {
+        doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN, "No tiene permisos para crear tareas"))
+                .when(permissionService).requireCanCreateTasks(tenantId, userId);
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> service.changeStatus(tenantId, UUID.randomUUID(), userId, Role.MEMBER, UUID.randomUUID()));
+
+        assertEquals(HttpStatus.FORBIDDEN, error.getStatusCode());
+        verifyNoInteractions(repository, statusRepository, events);
+    }
+
+    @Test
+    void changeStatusRespetaElTenantYLaVisibilidadDelProyecto() {
+        UUID taskId = UUID.randomUUID();
+        when(repository.findByIdAndTenantId(taskId, tenantId)).thenReturn(Optional.empty());
+        ResponseStatusException notFound = assertThrows(ResponseStatusException.class,
+                () -> service.changeStatus(tenantId, taskId, userId, Role.ADMIN, UUID.randomUUID()));
+        assertEquals(HttpStatus.NOT_FOUND, notFound.getStatusCode());
+
+        Task task = existingTask(status());
+        when(repository.findByIdAndTenantId(task.getId(), tenantId)).thenReturn(Optional.of(task));
+        doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Proyecto no encontrado"))
+                .when(projectService).ensureUserCanAccessProject(projectId, tenantId, userId, Role.MEMBER);
+        ResponseStatusException noAccess = assertThrows(ResponseStatusException.class,
+                () -> service.changeStatus(tenantId, task.getId(), userId, Role.MEMBER, UUID.randomUUID()));
+        assertEquals(HttpStatus.NOT_FOUND, noAccess.getStatusCode());
+        verify(repository, never()).save(any(Task.class));
+        verifyNoInteractions(events);
+    }
+
+    @Test
+    void getDevuelveElMismoContratoQueElTablero() {
+        TaskStatus status = status();
+        ProjectArea area = area();
+        ProjectAssignment assignee = assignment(UUID.randomUUID());
+        Task task = new Task(tenantId, projectId, userId, "Tarea 1", "Descripción",
+                status.getId(), area.getId(), assignee.getId(), null);
+        when(repository.findByIdAndTenantId(task.getId(), tenantId)).thenReturn(Optional.of(task));
+        when(statusRepository.findByIdAndTenantIdAndProjectId(status.getId(), tenantId, projectId))
+                .thenReturn(Optional.of(status));
+        when(areaRepository.findByIdAndTenantIdAndProjectId(area.getId(), tenantId, projectId))
+                .thenReturn(Optional.of(area));
+        when(assignmentRepository.findActiveByIdAndTenantIdAndProjectId(
+                assignee.getId(), tenantId, projectId)).thenReturn(Optional.of(assignee));
+        when(repository.findByTenantIdAndProjectIdIn(eq(tenantId), eq(List.of(projectId)), any(Pageable.class)))
+                .thenReturn(List.of(task));
+        when(projectService.listVisibleProjectIds(tenantId, userId, Role.ADMIN))
+                .thenReturn(List.of(projectId));
+        when(statusRepository.findByTenantIdAndProjectIdInOrderByStatusOrderAsc(tenantId, List.of(projectId)))
+                .thenReturn(List.of(status));
+        when(areaRepository.findByTenantIdAndProjectIdInOrderByNameAsc(tenantId, List.of(projectId)))
+                .thenReturn(List.of(area));
+        when(assignmentRepository.findActiveByTenantIdAndProjectIdIn(tenantId, List.of(projectId)))
+                .thenReturn(List.of(assignee));
+        when(stageRepository.findByTenantIdAndProjectIdInOrderByStageOrderAsc(tenantId, List.of(projectId)))
+                .thenReturn(List.of());
+
+        TaskResponse single = service.get(tenantId, task.getId(), userId, Role.ADMIN);
+        TaskResponse fromBoard = service.getBoard(tenantId, userId, Role.ADMIN, null, 10).tasks().getFirst();
+
+        assertEquals(fromBoard, single);
+        verify(projectService).ensureUserCanAccessProject(projectId, tenantId, userId, Role.ADMIN);
+        verifyNoInteractions(events);
+    }
+
+    @Test
+    void getDevuelve404FueraDelTenantYSinAccesoAlProyecto() {
+        UUID taskId = UUID.randomUUID();
+        when(repository.findByIdAndTenantId(taskId, tenantId)).thenReturn(Optional.empty());
+        ResponseStatusException notFound = assertThrows(ResponseStatusException.class,
+                () -> service.get(tenantId, taskId, userId, Role.ADMIN));
+        assertEquals(HttpStatus.NOT_FOUND, notFound.getStatusCode());
+        verifyNoInteractions(projectService, statusRepository);
+
+        Task task = existingTask(status());
+        when(repository.findByIdAndTenantId(task.getId(), tenantId)).thenReturn(Optional.of(task));
+        doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Proyecto no encontrado"))
+                .when(projectService).ensureUserCanAccessProject(projectId, tenantId, userId, Role.MEMBER);
+        ResponseStatusException noAccess = assertThrows(ResponseStatusException.class,
+                () -> service.get(tenantId, task.getId(), userId, Role.MEMBER));
+        assertEquals(HttpStatus.NOT_FOUND, noAccess.getStatusCode());
     }
 }

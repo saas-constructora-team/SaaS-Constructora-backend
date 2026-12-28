@@ -1,10 +1,11 @@
 package com.SaaS.Constructora.identity.domain;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Entidad de dominio que representa la pertenencia de un usuario a un tenant con un rol específico.
+ * Entidad de dominio que representa la pertenencia de un usuario a un tenant con rol específico.
  * Es la única fuente de verdad para la relación (user, tenant, role).
  */
 public class Membership {
@@ -25,6 +26,7 @@ public class Membership {
     private final boolean inventoryConsumptionRegisterAllowed;
     private final boolean inventoryPurchasesReverseAllowed;
     private final boolean projectBudgetManageAllowed;
+    private final boolean crossTenantProjectCreationAllowed;
     private final LocalDateTime createdAt;
 
     public Membership(UUID id, UUID userId, UUID tenantId, Role role, boolean active, LocalDateTime createdAt) {
@@ -64,7 +66,7 @@ public class Membership {
                       boolean siteLogManagementAllowed, LocalDateTime createdAt) {
         this(id, userId, tenantId, role, status, active, personnelCreationAllowed,
                 assignmentCandidatesViewAllowed, taskCreationAllowed, siteLogManagementAllowed,
-                false, false, false, false, false, false, createdAt);
+                false, false, false, false, false, false, false, createdAt);
     }
 
     public Membership(UUID id, UUID userId, UUID tenantId, Role role, MembershipStatus status,
@@ -75,6 +77,21 @@ public class Membership {
                       boolean inventoryPurchasesManageAllowed, boolean inventoryConsumptionRegisterAllowed,
                       boolean inventoryPurchasesReverseAllowed, boolean projectBudgetManageAllowed,
                       LocalDateTime createdAt) {
+        this(id, userId, tenantId, role, status, active, personnelCreationAllowed,
+                assignmentCandidatesViewAllowed, taskCreationAllowed, siteLogManagementAllowed,
+                inventoryViewAllowed, inventoryCostsViewAllowed, inventoryPurchasesManageAllowed,
+                inventoryConsumptionRegisterAllowed, inventoryPurchasesReverseAllowed,
+                projectBudgetManageAllowed, false, createdAt);
+    }
+
+    public Membership(UUID id, UUID userId, UUID tenantId, Role role, MembershipStatus status,
+                      boolean active, boolean personnelCreationAllowed,
+                      boolean assignmentCandidatesViewAllowed, boolean taskCreationAllowed,
+                      boolean siteLogManagementAllowed,
+                      boolean inventoryViewAllowed, boolean inventoryCostsViewAllowed,
+                      boolean inventoryPurchasesManageAllowed, boolean inventoryConsumptionRegisterAllowed,
+                      boolean inventoryPurchasesReverseAllowed, boolean projectBudgetManageAllowed,
+                      boolean crossTenantProjectCreationAllowed, LocalDateTime createdAt) {
         this.id = id;
         this.userId = userId;
         this.tenantId = tenantId;
@@ -91,6 +108,7 @@ public class Membership {
         this.inventoryConsumptionRegisterAllowed = inventoryConsumptionRegisterAllowed;
         this.inventoryPurchasesReverseAllowed = inventoryPurchasesReverseAllowed;
         this.projectBudgetManageAllowed = projectBudgetManageAllowed;
+        this.crossTenantProjectCreationAllowed = crossTenantProjectCreationAllowed;
         this.createdAt = createdAt;
     }
 
@@ -127,7 +145,7 @@ public class Membership {
         return new Membership(id, userId, tenantId, role, MembershipStatus.INVITED,
                 true, personnelCreationAllowed, assignmentCandidatesViewAllowed,
                 taskCreationAllowed, siteLogManagementAllowed,
-                false, false, false, false, false, false, createdAt);
+                false, false, false, false, false, false, false, createdAt);
     }
 
     /**
@@ -140,7 +158,8 @@ public class Membership {
                 taskCreationAllowed, siteLogManagementAllowed,
                 inventoryViewAllowed, inventoryCostsViewAllowed,
                 inventoryPurchasesManageAllowed, inventoryConsumptionRegisterAllowed,
-                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed, createdAt);
+                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed,
+                crossTenantProjectCreationAllowed, createdAt);
     }
 
     /** Devuelve una copia con el permiso de creación de personal actualizado. */
@@ -149,7 +168,8 @@ public class Membership {
                 assignmentCandidatesViewAllowed, taskCreationAllowed,
                 siteLogManagementAllowed, inventoryViewAllowed, inventoryCostsViewAllowed,
                 inventoryPurchasesManageAllowed, inventoryConsumptionRegisterAllowed,
-                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed, createdAt);
+                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed,
+                crossTenantProjectCreationAllowed, createdAt);
     }
 
     /** Devuelve una copia con el permiso de consultar candidatos a asignación actualizado. */
@@ -158,7 +178,8 @@ public class Membership {
                 personnelCreationAllowed, allowed, taskCreationAllowed,
                 siteLogManagementAllowed, inventoryViewAllowed, inventoryCostsViewAllowed,
                 inventoryPurchasesManageAllowed, inventoryConsumptionRegisterAllowed,
-                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed, createdAt);
+                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed,
+                crossTenantProjectCreationAllowed, createdAt);
     }
 
     /** Devuelve una copia con el permiso de creación de tareas actualizado. */
@@ -167,7 +188,8 @@ public class Membership {
                 personnelCreationAllowed, assignmentCandidatesViewAllowed, allowed,
                 siteLogManagementAllowed, inventoryViewAllowed, inventoryCostsViewAllowed,
                 inventoryPurchasesManageAllowed, inventoryConsumptionRegisterAllowed,
-                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed, createdAt);
+                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed,
+                crossTenantProjectCreationAllowed, createdAt);
     }
 
     /** Devuelve una copia con el permiso de gestionar la bitácora actualizado. */
@@ -176,7 +198,8 @@ public class Membership {
                 personnelCreationAllowed, assignmentCandidatesViewAllowed,
                 taskCreationAllowed, allowed, inventoryViewAllowed, inventoryCostsViewAllowed,
                 inventoryPurchasesManageAllowed, inventoryConsumptionRegisterAllowed,
-                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed, createdAt);
+                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed,
+                crossTenantProjectCreationAllowed, createdAt);
     }
 
     public Membership withInventoryViewPermission(boolean allowed) {
@@ -185,7 +208,7 @@ public class Membership {
                 taskCreationAllowed, siteLogManagementAllowed,
                 allowed, inventoryCostsViewAllowed, inventoryPurchasesManageAllowed,
                 inventoryConsumptionRegisterAllowed, inventoryPurchasesReverseAllowed,
-                projectBudgetManageAllowed, createdAt);
+                projectBudgetManageAllowed, crossTenantProjectCreationAllowed, createdAt);
     }
 
     public Membership withInventoryCostsViewPermission(boolean allowed) {
@@ -194,7 +217,7 @@ public class Membership {
                 taskCreationAllowed, siteLogManagementAllowed,
                 inventoryViewAllowed, allowed, inventoryPurchasesManageAllowed,
                 inventoryConsumptionRegisterAllowed, inventoryPurchasesReverseAllowed,
-                projectBudgetManageAllowed, createdAt);
+                projectBudgetManageAllowed, crossTenantProjectCreationAllowed, createdAt);
     }
 
     public Membership withInventoryPurchasesManagePermission(boolean allowed) {
@@ -203,7 +226,7 @@ public class Membership {
                 taskCreationAllowed, siteLogManagementAllowed,
                 inventoryViewAllowed, inventoryCostsViewAllowed, allowed,
                 inventoryConsumptionRegisterAllowed, inventoryPurchasesReverseAllowed,
-                projectBudgetManageAllowed, createdAt);
+                projectBudgetManageAllowed, crossTenantProjectCreationAllowed, createdAt);
     }
 
     public Membership withInventoryConsumptionRegisterPermission(boolean allowed) {
@@ -212,7 +235,7 @@ public class Membership {
                 taskCreationAllowed, siteLogManagementAllowed,
                 inventoryViewAllowed, inventoryCostsViewAllowed, inventoryPurchasesManageAllowed,
                 allowed, inventoryPurchasesReverseAllowed,
-                projectBudgetManageAllowed, createdAt);
+                projectBudgetManageAllowed, crossTenantProjectCreationAllowed, createdAt);
     }
 
     public Membership withInventoryPurchasesReversePermission(boolean allowed) {
@@ -221,7 +244,7 @@ public class Membership {
                 taskCreationAllowed, siteLogManagementAllowed,
                 inventoryViewAllowed, inventoryCostsViewAllowed, inventoryPurchasesManageAllowed,
                 inventoryConsumptionRegisterAllowed, allowed,
-                projectBudgetManageAllowed, createdAt);
+                projectBudgetManageAllowed, crossTenantProjectCreationAllowed, createdAt);
     }
 
     public Membership withProjectBudgetManagePermission(boolean allowed) {
@@ -230,7 +253,32 @@ public class Membership {
                 taskCreationAllowed, siteLogManagementAllowed,
                 inventoryViewAllowed, inventoryCostsViewAllowed, inventoryPurchasesManageAllowed,
                 inventoryConsumptionRegisterAllowed, inventoryPurchasesReverseAllowed,
-                allowed, createdAt);
+                allowed, crossTenantProjectCreationAllowed, createdAt);
+    }
+
+    /** Devuelve una copia con el permiso de crear proyectos en este tenant actualizado. */
+    public Membership withCrossTenantProjectCreationPermission(boolean allowed) {
+        return new Membership(id, userId, tenantId, role, status, active,
+                personnelCreationAllowed, assignmentCandidatesViewAllowed,
+                taskCreationAllowed, siteLogManagementAllowed,
+                inventoryViewAllowed, inventoryCostsViewAllowed, inventoryPurchasesManageAllowed,
+                inventoryConsumptionRegisterAllowed, inventoryPurchasesReverseAllowed,
+                projectBudgetManageAllowed, allowed, createdAt);
+    }
+
+    /**
+     * Devuelve una copia sin acceso al tenant. Conserva el estado y los permisos
+     * registrados, pero deshabilita la membresía; las invitaciones pendientes se
+     * invalidan por separado al revocar.
+     */
+    public Membership revoked() {
+        return new Membership(id, userId, tenantId, role, status, false,
+                personnelCreationAllowed, assignmentCandidatesViewAllowed,
+                taskCreationAllowed, siteLogManagementAllowed,
+                inventoryViewAllowed, inventoryCostsViewAllowed,
+                inventoryPurchasesManageAllowed, inventoryConsumptionRegisterAllowed,
+                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed,
+                crossTenantProjectCreationAllowed, createdAt);
     }
 
     /** Devuelve una copia lista para volver a invitar a una membresía no activa. */
@@ -240,7 +288,8 @@ public class Membership {
                 taskCreationAllowed, siteLogManagementAllowed,
                 inventoryViewAllowed, inventoryCostsViewAllowed,
                 inventoryPurchasesManageAllowed, inventoryConsumptionRegisterAllowed,
-                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed, createdAt);
+                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed,
+                crossTenantProjectCreationAllowed, createdAt);
     }
 
     /** Activa la membresía cuando la persona acepta la invitación. */
@@ -250,7 +299,8 @@ public class Membership {
                 taskCreationAllowed, siteLogManagementAllowed,
                 inventoryViewAllowed, inventoryCostsViewAllowed,
                 inventoryPurchasesManageAllowed, inventoryConsumptionRegisterAllowed,
-                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed, createdAt);
+                inventoryPurchasesReverseAllowed, projectBudgetManageAllowed,
+                crossTenantProjectCreationAllowed, createdAt);
     }
 
     /**
@@ -267,6 +317,16 @@ public class Membership {
     }
 
     /**
+     * Regla de dominio para crear proyectos en el tenant de esta membresía.
+     * Un ADMIN siempre puede; un MEMBER solo si un ADMIN le concedió el permiso
+     * puntual en su membresía. El permiso nunca habilita otros tenants.
+     */
+    public boolean canCreateProjectIn(UUID targetTenantId) {
+        return tenantId.equals(Objects.requireNonNull(targetTenantId, "targetTenantId"))
+                && (role.isAdmin() || crossTenantProjectCreationAllowed);
+    }
+
+    /**
      * Permiso efectivo para crear personal: un ADMIN siempre puede; un MEMBER
      * solo si un ADMIN le habilitó el permiso de forma explícita.
      */
@@ -277,7 +337,7 @@ public class Membership {
     /**
      * Permiso efectivo para consultar candidatos a asignación de proyectos:
      * un ADMIN siempre puede; un MEMBER solo si un ADMIN le habilitó el
-     * permiso de forma explícita.
+     * permiso explícito en su membresía.
      */
     public boolean canViewAssignmentCandidates() {
         return role.canViewAssignmentCandidates() || assignmentCandidatesViewAllowed;
@@ -285,7 +345,7 @@ public class Membership {
 
     /**
      * Permiso efectivo para crear tareas: un ADMIN siempre puede; un MEMBER
-     * solo si un ADMIN le habilitó el permiso de forma explícita.
+     * solo si un ADMIN le concedió el permiso puntual en su membresía.
      */
     public boolean canCreateTasks() {
         return role.canCreateTasks() || taskCreationAllowed;
@@ -339,5 +399,6 @@ public class Membership {
     public boolean isInventoryConsumptionRegisterAllowed() { return inventoryConsumptionRegisterAllowed; }
     public boolean isInventoryPurchasesReverseAllowed() { return inventoryPurchasesReverseAllowed; }
     public boolean isProjectBudgetManageAllowed() { return projectBudgetManageAllowed; }
+    public boolean isCrossTenantProjectCreationAllowed() { return crossTenantProjectCreationAllowed; }
     public LocalDateTime getCreatedAt() { return createdAt; }
 }

@@ -44,7 +44,23 @@ public class TaskBoardController {
         return service.update(user.tenantId(), taskId, user.userId(), user.role(), request);
     }
 
-    /** Mueve una tarea a otra etapa de su proyecto; `stageId` nulo la deja sin etapa. */
+    /** Devuelve una tarea por id, respetando la visibilidad del usuario. */
+    @GetMapping("/{taskId}")
+    TaskResponse get(@CurrentUser AuthenticatedUser user, @PathVariable UUID taskId) {
+        return service.get(user.tenantId(), taskId, user.userId(), user.role());
+    }
+
+    /** Cambia el estado de una tarea; `statusId` es obligatorio. */
+    @PatchMapping("/{taskId}/status")
+    TaskResponse changeStatus(
+            @CurrentUser AuthenticatedUser user,
+            @PathVariable UUID taskId,
+            @Valid @RequestBody ChangeTaskStatusRequest request) {
+        return service.changeStatus(
+                user.tenantId(), taskId, user.userId(), user.role(), request.statusId());
+    }
+
+    /** Mueve una tarea a otra etapa de su proyecto; `stageId` es obligatorio. */
     @PatchMapping("/{taskId}/stage")
     TaskResponse moveToStage(
             @CurrentUser AuthenticatedUser user,

@@ -21,6 +21,15 @@ class MembershipTest {
                 taskCreationAllowed, LocalDateTime.now());
     }
 
+    private static Membership membershipWithTenantAndCrossTenantCreation(
+            UUID tenantId, Role role, boolean crossTenantProjectCreationAllowed) {
+        Membership base = new Membership(UUID.randomUUID(), UUID.randomUUID(), tenantId,
+                role, true, false, LocalDateTime.now());
+        return crossTenantProjectCreationAllowed
+                ? base.withCrossTenantProjectCreationPermission(true)
+                : base;
+    }
+
     @Test
     void unAdminSiemprePuedeCrearPersonal() {
         assertTrue(membership(Role.ADMIN, false).canCreatePersonnel());
@@ -98,5 +107,51 @@ class MembershipTest {
 
         assertTrue(updated.isTaskCreationAllowed());
         assertTrue(updated.canCreateTasks());
+    }
+
+    @Test
+    void unAdminSiemprePuedeCrearProyectoEnSuTenant() {
+        UUID tenantId = UUID.randomUUID();
+        Membership membership = membershipWithTenantAndCrossTenantCreation(tenantId, Role.ADMIN, false);
+        assertTrue(membership.canCreateProjectIn(tenantId));
+    }
+
+    @Test
+    void unMemberSinPermisoNoPuedeCrearProyectoEnSuTenant() {
+        UUID ownTenant = UUID.randomUUID();
+        Membership membership = membershipWithTenantAndCrossTenantCreation(ownTenant, Role.MEMBER, false);
+        assertFalse(membership.canCreateProjectIn(ownTenant));
+    }
+
+    @Test
+    void unMemberSinPermisoNoPuedeCrearProyectoEnOtroTenant() {
+        UUID ownTenant = UUID.randomUUID();
+        UUID otherTenant = UUID.randomUUID();
+        Membership membership = membershipWithTenantAndCrossTenantCreation(ownTenant, Role.MEMBER, false);
+        assertFalse(membership.canCreateProjectIn(otherTenant));
+    }
+
+    @Test
+    void unMemberConPermisoPuedeCrearProyectoEnSuTenant() {
+        UUID tenantId = UUID.randomUUID();
+        Membership membership = membershipWithTenantAndCrossTenantCreation(tenantId, Role.MEMBER, true);
+        assertTrue(membership.canCreateProjectIn(tenantId));
+    }
+
+    @Test
+    void unMemberConPermisoNoPuedeCrearProyectoEnOtroTenant() {
+        UUID ownTenant = UUID.randomUUID();
+        UUID otherTenant = UUID.randomUUID();
+        Membership membership = membershipWithTenantAndCrossTenantCreation(ownTenant, Role.MEMBER, true);
+        assertTrue(membership.canCreateProjectIn(ownTenant));
+        assertFalse(membership.canCreateProjectIn(otherTenant));
+    }
+
+    @Test
+    void canCreateProjectInExigeQueElTenantCoincida() {
+        UUID differentTenant = UUID.randomUUID();
+        Membership membership = new Membership(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(),
+                Role.MEMBER, true, false, LocalDateTime.now());
+        assertFalse(membership.canCreateProjectIn(differentTenant));
     }
 }

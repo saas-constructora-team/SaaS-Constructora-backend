@@ -88,6 +88,39 @@ public class PermissionManagementUseCase {
         return changeSiteLogManagement(tenantId, userId, false);
     }
 
+    /**
+     * Habilita o revoca el permiso puntual para crear proyectos en la empresa
+     * de la membresía. Solo lo concede un ADMIN a un MEMBER distinto de sí mismo.
+     */
+    @Transactional
+    public UserSummary enableCrossTenantProjectCreation(UUID tenantId, UUID actorUserId, UUID userId) {
+        return changeCrossTenantProjectCreation(tenantId, actorUserId, userId, true);
+    }
+
+    @Transactional
+    public UserSummary disableCrossTenantProjectCreation(UUID tenantId, UUID actorUserId, UUID userId) {
+        return changeCrossTenantProjectCreation(tenantId, actorUserId, userId, false);
+    }
+
+    private UserSummary changeCrossTenantProjectCreation(UUID tenantId, UUID actorUserId,
+                                                         UUID userId, boolean allowed) {
+        if (actorUserId != null && actorUserId.equals(userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "No puede concederse permisos a sí mismo");
+        }
+        UserSummary target = userQueryService.ensureBelongsToTenant(userId, tenantId);
+        if (target.role().isAdmin()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "El rol de administrador ya habilita la creación de proyectos en su empresa");
+        }
+        Membership membership = requireMembership(tenantId, userId);
+        if (membership.isCrossTenantProjectCreationAllowed() != allowed) {
+            membership = membership.withCrossTenantProjectCreationPermission(allowed);
+            membershipRepository.save(membership);
+        }
+        return summaryOf(target, membership);
+    }
+
     private UserSummary changeRole(UUID tenantId, UUID userId, Role targetRole) {
         // Valida que el usuario exista y pertenezca al tenant del solicitante.
         UserSummary target = userQueryService.ensureBelongsToTenant(userId, tenantId);
@@ -298,6 +331,7 @@ public class PermissionManagementUseCase {
                 membership.canViewAssignmentCandidates(), membership.canCreateTasks(),
                 membership.canManageSiteLog(), membership.canViewInventory(), membership.canViewInventoryCosts(),
                 membership.canManageInventoryPurchases(), membership.canRegisterInventoryConsumption(),
-                membership.canReverseInventoryPurchases(), membership.canManageProjectBudget());
+                membership.canReverseInventoryPurchases(), membership.canManageProjectBudget(),
+                membership.isCrossTenantProjectCreationAllowed());
     }
 }

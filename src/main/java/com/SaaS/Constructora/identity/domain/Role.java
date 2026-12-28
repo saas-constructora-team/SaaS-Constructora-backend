@@ -31,11 +31,6 @@ public enum Role {
         return isAdmin();
     }
 
-    /** Solo ADMIN puede crear proyectos dentro de su empresa. */
-    public boolean canCreateProject() {
-        return isAdmin();
-    }
-
     /**
      * Los ADMIN siempre pueden crear personal. Un MEMBER puede hacerlo solo
      * si un ADMIN le concedió el permiso explícito en su membresía

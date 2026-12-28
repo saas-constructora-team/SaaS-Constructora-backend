@@ -27,13 +27,14 @@ public record UserSummary(
         boolean canManageInventoryPurchases,
         boolean canRegisterInventoryConsumption,
         boolean canReverseInventoryPurchases,
-        boolean canManageProjectBudget
+        boolean canManageProjectBudget,
+        boolean canCreateProjects
 ) {
     public UserSummary(UUID id, String email, String fullName, Role role, boolean active) {
         this(id, email, fullName, null, role, active, role.canCreatePersonnel(),
                 role.canViewAssignmentCandidates(), role.canCreateTasks(),
                 role.canManageSiteLog(), role.isAdmin(), role.isAdmin(), role.isAdmin(),
-                role.isAdmin(), role.isAdmin(), role.isAdmin());
+                role.isAdmin(), role.isAdmin(), role.isAdmin(), role.isAdmin());
     }
 
     public UserSummary(UUID id, String email, String fullName, Role role, boolean active,
@@ -42,7 +43,7 @@ public record UserSummary(
         this(id, email, fullName, null, role, active, canCreatePersonnel,
                 canViewAssignmentCandidates, canCreateTasks, role.canManageSiteLog(),
                 role.isAdmin(), role.isAdmin(), role.isAdmin(), role.isAdmin(),
-                role.isAdmin(), role.isAdmin());
+                role.isAdmin(), role.isAdmin(), role.isAdmin());
     }
 
     public static UserSummary from(User user, Membership membership) {
@@ -52,7 +53,8 @@ public record UserSummary(
                 membership.canCreateTasks(), membership.canManageSiteLog(),
                 membership.canViewInventory(), membership.canViewInventoryCosts(),
                 membership.canManageInventoryPurchases(), membership.canRegisterInventoryConsumption(),
-                membership.canReverseInventoryPurchases(), membership.canManageProjectBudget());
+                membership.canReverseInventoryPurchases(), membership.canManageProjectBudget(),
+                membership.isCrossTenantProjectCreationAllowed());
     }
 
     public boolean canManageAssignments() {

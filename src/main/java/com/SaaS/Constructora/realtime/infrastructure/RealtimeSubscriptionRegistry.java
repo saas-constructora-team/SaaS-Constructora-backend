@@ -1,5 +1,7 @@
 package com.SaaS.Constructora.realtime.infrastructure;
 
+import com.SaaS.Constructora.identity.domain.Role;
+import com.SaaS.Constructora.realtime.application.RealtimeAccessPolicy;
 import com.SaaS.Constructora.shared.events.ProjectChanged;
 import jakarta.annotation.PreDestroy;
 import org.springframework.stereotype.Component;
@@ -28,6 +30,7 @@ public class RealtimeSubscriptionRegistry {
     private static final long TIMEOUT_MS = 60_000L;
     private static final long HEARTBEAT_MS = 25_000L;
 
+    private final RealtimeAccessPolicy accessPolicy;
     private final Map<UUID, Set<Subscription>> byTenant = new ConcurrentHashMap<>();
     private final ScheduledExecutorService heartbeats = Executors.newSingleThreadScheduledExecutor(task -> {
         Thread thread = new Thread(task, "sse-heartbeat");
@@ -35,9 +38,13 @@ public class RealtimeSubscriptionRegistry {
         return thread;
     });
 
-    public SseEmitter subscribe(UUID tenantId, UUID projectId) {
+    public RealtimeSubscriptionRegistry(RealtimeAccessPolicy accessPolicy) {
+        this.accessPolicy = accessPolicy;
+    }
+
+    public SseEmitter subscribe(UUID tenantId, UUID projectId, UUID userId, Role role) {
         SseEmitter emitter = new SseEmitter(TIMEOUT_MS);
-        Subscription subscription = subscribe(tenantId, projectId, emitter);
+        Subscription subscription = subscribe(tenantId, projectId, userId, role, emitter);
 
         ScheduledFuture<?> heartbeat = heartbeats.scheduleAtFixedRate(() -> {
             try {
@@ -60,8 +67,8 @@ public class RealtimeSubscriptionRegistry {
     }
 
     /** Registra la suscripción; el emitter lo crea el método público o la prueba. */
-    Subscription subscribe(UUID tenantId, UUID projectId, SseEmitter emitter) {
-        Subscription subscription = new Subscription(projectId, emitter);
+    Subscription subscribe(UUID tenantId, UUID projectId, UUID userId, Role role, SseEmitter emitter) {
+        Subscription subscription = new Subscription(projectId, userId, role, emitter);
         byTenant.computeIfAbsent(tenantId, key -> new CopyOnWriteArraySet<>()).add(subscription);
 
         Runnable remove = () -> remove(tenantId, subscription);
@@ -79,6 +86,10 @@ public class RealtimeSubscriptionRegistry {
         for (Subscription subscription : subscriptions) {
             if (subscription.projectId() != null
                     && !subscription.projectId().equals(event.projectId())) {
+                continue;
+            }
+            if (!accessPolicy.canView(event.tenantId(), subscription.userId(),
+                    subscription.role(), event.projectId())) {
                 continue;
             }
             try {
@@ -117,16 +128,28 @@ public class RealtimeSubscriptionRegistry {
     private static final class Subscription {
 
         private final UUID projectId;
+        private final UUID userId;
+        private final Role role;
         private final SseEmitter emitter;
         private ScheduledFuture<?> heartbeat;
 
-        private Subscription(UUID projectId, SseEmitter emitter) {
+        private Subscription(UUID projectId, UUID userId, Role role, SseEmitter emitter) {
             this.projectId = projectId;
+            this.userId = userId;
+            this.role = role;
             this.emitter = emitter;
         }
 
         private UUID projectId() {
             return projectId;
+        }
+
+        private UUID userId() {
+            return userId;
+        }
+
+        private Role role() {
+            return role;
         }
 
         private SseEmitter emitter() {

@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 /**
- * Tarea vinculada a un proyecto y, opcionalmente, a una etapa del mismo.
+ * Tarea vinculada a un proyecto y, opcionalmente, as una etapa del mismo.
  * El tenant se referencia por ID y toda consulta debe filtrarlo explícitamente.
  * Las referencias a estado, área, etapa y usuarios se guardan por ID, sin
  * asociaciones JPA que acoplen otras entidades.
@@ -137,5 +137,10 @@ public class Task {
     /** Cambia la etapa de la tarea; la pertenencia y el estado de la etapa se validan en application. */
     public void moveToStage(UUID stageId) {
         this.stageId = stageId;
+    }
+
+    /** Cambia solo el estado de la tarea; la pertenencia del estado se valida en application. */
+    public void changeStatus(UUID statusId) {
+        this.statusId = statusId;
     }
 }

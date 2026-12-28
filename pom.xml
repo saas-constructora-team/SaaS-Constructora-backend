@@ -22,6 +22,8 @@
     <description>SaaS de gestión de proyectos para constructoras (monolito modular)</description>
 
     <properties>
+        <test.excluded.groups>performance</test.excluded.groups>
+        <test.included.groups></test.included.groups>
         <java.version>25</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- Versiones que NO gestiona el BOM de Spring Boot -->
@@ -268,6 +270,16 @@
                 </configuration>
             </plugin>
 
+            <!-- Las pruebas @Tag("performance") dependen del hardware: se excluyen por
+                 defecto y solo corren con el perfil `perf` (mvn test -Pperf). -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <excludedGroups>${test.excluded.groups}</excludedGroups>
+                    <groups>${test.included.groups}</groups>
+                </configuration>
+            </plugin>
             <!-- ============================================================
                  COBERTURA DE PRUEBAS (JaCoCo)
                  - prepare-agent: instrumenta la ejecución de tests
@@ -317,5 +329,14 @@
             </plugin>
         </plugins>
     </build>
+    <profiles>
+        <profile>
+            <id>perf</id>
+            <properties>
+                <test.excluded.groups>none</test.excluded.groups>
+                <test.included.groups>performance</test.included.groups>
+            </properties>
+        </profile>
+    </profiles>
 
 </project>

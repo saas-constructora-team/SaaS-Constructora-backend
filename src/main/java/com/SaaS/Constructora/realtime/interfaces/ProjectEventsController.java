@@ -43,6 +43,6 @@ public class ProjectEventsController {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Proyecto no encontrado");
             }
         }
-        return registry.subscribe(user.tenantId(), projectId);
+        return registry.subscribe(user.tenantId(), projectId, user.userId(), user.role());
     }
 }

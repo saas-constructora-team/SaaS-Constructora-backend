@@ -61,7 +61,7 @@ class TaskIntegrationTest {
         String body = mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
                         .header("Authorization", "Bearer " + demo.token())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"Revisar planos\",\"description\":\"Revisar estructura\"}"))
+                        .content("{\"stageId\":\"" + stageFor(projectId) + "\",\"title\":\"Revisar planos\",\"description\":\"Revisar estructura\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.projectId").value(projectId.toString()))
                 .andExpect(jsonPath("$.title").value("Revisar planos"))
@@ -97,7 +97,7 @@ class TaskIntegrationTest {
         mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
                         .header("Authorization", "Bearer " + enabledWorker.token())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"Colocar encofrado\"}"))
+                        .content("{\"stageId\":\"" + stageFor(projectId) + "\",\"title\":\"Colocar encofrado\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.projectId").value(projectId.toString()))
                 .andExpect(jsonPath("$.title").value("Colocar encofrado"))
@@ -115,7 +115,7 @@ class TaskIntegrationTest {
         mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
                         .header("Authorization", "Bearer " + worker.token())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"No permitido\"}"))
+                        .content("{\"stageId\":\"" + stageFor(projectId) + "\",\"title\":\"No permitido\"}"))
                 .andExpect(status().isForbidden());
     }
 
@@ -132,7 +132,7 @@ class TaskIntegrationTest {
         mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
                         .header("Authorization", "Bearer " + worker.token())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"No asignado\"}"))
+                        .content("{\"stageId\":\"" + stageFor(projectId) + "\",\"title\":\"No asignado\"}"))
                 .andExpect(status().isNotFound());
     }
 
@@ -145,7 +145,7 @@ class TaskIntegrationTest {
         mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
                         .header("Authorization", "Bearer " + other.token())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"No permitido\"}"))
+                        .content("{\"stageId\":\"" + stageFor(projectId) + "\",\"title\":\"No permitido\"}"))
                 .andExpect(status().isNotFound());
 
         mockMvc.perform(get("/api/projects/{projectId}/tasks", projectId)
@@ -154,6 +154,16 @@ class TaskIntegrationTest {
     }
 
     @Test
+    void crearTareaSinEtapaDevuelve400() throws Exception {
+        Session demo = login("admin@demo.com", "Admin123!");
+        UUID projectId = createProject(demo.token(), "Proyecto tarea sin etapa " + UUID.randomUUID());
+        mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
+                        .header("Authorization", "Bearer " + demo.token())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Tarea sin etapa\"}"))
+                .andExpect(status().isBadRequest());
+    }
+    @Test
     void tituloVacioDevuelve400() throws Exception {
         Session demo = login("admin@demo.com", "Admin123!");
         UUID projectId = createProject(demo.token(), "Proyecto tareas inválidas " + UUID.randomUUID());
@@ -161,7 +171,7 @@ class TaskIntegrationTest {
         mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
                         .header("Authorization", "Bearer " + demo.token())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"   \"}"))
+                        .content("{\"stageId\":\"" + stageFor(projectId) + "\",\"title\":\"   \"}"))
                 .andExpect(status().isBadRequest());
     }
 
@@ -173,7 +183,7 @@ class TaskIntegrationTest {
         mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
                         .header("Authorization", "Bearer " + demo.token())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"Tarea en cascada\"}"))
+                        .content("{\"stageId\":\"" + stageFor(projectId) + "\",\"title\":\"Tarea en cascada\"}"))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(delete("/api/projects/{id}", projectId)
@@ -197,7 +207,7 @@ class TaskIntegrationTest {
 
         mockMvc.perform(post("/api/projects/{projectId}/tasks", UUID.randomUUID())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"Tarea\"}"))
+                        .content("{\"stageId\":\"" + UUID.randomUUID() + "\",\"title\":\"Tarea\"}"))
                 .andExpect(status().isUnauthorized());
 
         mockMvc.perform(get("/api/tasks/board"))
@@ -252,7 +262,7 @@ class TaskIntegrationTest {
         mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
                         .header("Authorization", "Bearer " + demo.token())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"Tarea en revisión\",\"statusId\":\"" + statusId + "\"}"))
+                        .content("{\"stageId\":\"" + stageFor(projectId) + "\",\"title\":\"Tarea en revisión\",\"statusId\":\"" + statusId + "\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status.name").value("Revisión final"));
 
@@ -297,7 +307,7 @@ class TaskIntegrationTest {
         mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
                         .header("Authorization", "Bearer " + demo.token())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"Tarea por área\",\"areaId\":\"" + areaId + "\"}"))
+                        .content("{\"stageId\":\"" + stageFor(projectId) + "\",\"title\":\"Tarea por área\",\"areaId\":\"" + areaId + "\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.area.name").value("Estructura"));
 
@@ -325,7 +335,7 @@ class TaskIntegrationTest {
         assign(demo.token(), projectId, worker.userId());
         Session enabledWorker = login(worker.email(), WORKER_PASSWORD);
 
-        String task = "{\"title\":\"Tarea con responsables\",\"assigneeUserId\":\""
+        String task = "{\"stageId\":\"" + stageFor(projectId) + "\",\"title\":\"Tarea con responsables\",\"assigneeUserId\":\""
                 + worker.userId() + "\",\"validatorUserId\":\"" + validator.userId() + "\"}";
 
         mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
@@ -378,7 +388,7 @@ class TaskIntegrationTest {
         List<String> obraIds = JsonPath.read(areas, "$[?(@.name == 'Obra / Ingeniería')].id");
         UUID areaId = UUID.fromString(obraIds.getFirst());
 
-        String tarea = "{\"title\":\"Encofrado\",\"areaId\":\"" + areaId + "\","
+        String tarea = "{\"stageId\":\"" + stageFor(projectId) + "\",\"title\":\"Encofrado\",\"areaId\":\"" + areaId + "\","
                 + "\"fechaFinPrevista\":\"2026-12-31\",\"areaDetails\":{"
                 + "\"frenteObra\":\"Torre 1 > Piso 3 > Apto 301\","
                 + "\"capituloPresupuestal\":\"CIMENTACION\",\"unidadMedida\":\"M2\","
@@ -408,7 +418,7 @@ class TaskIntegrationTest {
         mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
                         .header("Authorization", "Bearer " + demo.token())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"Campo ajeno\",\"areaId\":\"" + areaId + "\","
+                        .content("{\"stageId\":\"" + stageFor(projectId) + "\",\"title\":\"Campo ajeno\",\"areaId\":\"" + areaId + "\","
                                 + "\"areaDetails\":{\"entidad\":\"Notaría\"}}"))
                 .andExpect(status().isBadRequest());
     }
@@ -467,7 +477,7 @@ class TaskIntegrationTest {
     }
 
     @Test
-    void mueveUnaTareaEntreEtapasYAquiereSinEtapa() throws Exception {
+    void mueveUnaTareaEntreEtapasYNoPermiteQuitarLaEtapa() throws Exception {
         Session demo = login("admin@demo.com", "Admin123!");
         UUID projectId = createProject(demo.token(), "Proyecto mover tarea " + UUID.randomUUID());
         UUID firstStage = firstStageId(demo.token(), projectId);
@@ -494,15 +504,14 @@ class TaskIntegrationTest {
                         .header("Authorization", "Bearer " + demo.token())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"stageId\":null}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.stageId").doesNotExist());
+                .andExpect(status().isBadRequest());
 
         mockMvc.perform(get("/api/tasks/board")
                         .param("projectId", projectId.toString())
                         .header("Authorization", "Bearer " + demo.token()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tasks[0].id").value(taskId.toString()))
-                .andExpect(jsonPath("$.tasks[0].stageId").doesNotExist());
+                .andExpect(jsonPath("$.tasks[0].stageId").value(secondStage.toString()));
     }
 
     @Test
@@ -515,7 +524,7 @@ class TaskIntegrationTest {
         String body = mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
                         .header("Authorization", "Bearer " + demo.token())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"Tarea con etapa propia\"}"))
+                        .content("{\"stageId\":\"" + stageFor(projectId) + "\",\"title\":\"Tarea con etapa propia\"}"))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         UUID taskId = UUID.fromString(JsonPath.read(body, "$.id"));
@@ -539,7 +548,7 @@ class TaskIntegrationTest {
         String body = mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
                         .header("Authorization", "Bearer " + demo.token())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"Tarea sin mover\"}"))
+                        .content("{\"stageId\":\"" + stageFor(projectId) + "\",\"title\":\"Tarea sin mover\"}"))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         UUID taskId = UUID.fromString(JsonPath.read(body, "$.id"));
@@ -552,18 +561,52 @@ class TaskIntegrationTest {
     }
 
     @Test
-    void eliminarEtapaDejaLaTareaSinEtapa() throws Exception {
+    void noSeEliminaUnaEtapaConTareasRealizandose() throws Exception {
         Session demo = login("admin@demo.com", "Admin123!");
-        UUID projectId = createProject(demo.token(), "Proyecto borrar etapa tarea " + UUID.randomUUID());
+        UUID projectId = createProject(demo.token(), "Proyecto etapa en curso " + UUID.randomUUID());
         UUID stageId = firstStageId(demo.token(), projectId);
 
-        String body = mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
+        mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
                         .header("Authorization", "Bearer " + demo.token())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"Tarea con etapa\",\"stageId\":\"" + stageId + "\"}"))
-                .andExpect(status().isCreated())
+                        .content("{\"title\":\"Tarea pendiente\",\"stageId\":\"" + stageId + "\"}"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(delete("/api/projects/{projectId}/stages/{stageId}", projectId, stageId)
+                        .header("Authorization", "Bearer " + demo.token()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message")
+                        .value("No se puede eliminar la etapa porque hay tareas realizándose"));
+
+        mockMvc.perform(get("/api/projects/{projectId}/tasks", projectId)
+                        .header("Authorization", "Bearer " + demo.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].stageId").value(stageId.toString()));
+    }
+
+    @Test
+    void eliminarEtapaConTareasTerminadasLasBorraYRegistraEnBitacora() throws Exception {
+        Session demo = login("admin@demo.com", "Admin123!");
+        UUID projectId = createProject(demo.token(), "Proyecto etapa terminada " + UUID.randomUUID());
+        UUID stageId = firstStageId(demo.token(), projectId);
+        String stages = mockMvc.perform(get("/api/projects/{projectId}/stages", projectId)
+                        .header("Authorization", "Bearer " + demo.token()))
+                .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        UUID taskId = UUID.fromString(JsonPath.read(body, "$.id"));
+        String stageName = JsonPath.read(stages, "$[0].name");
+        String statuses = mockMvc.perform(get("/api/projects/{projectId}/task-statuses", projectId)
+                        .header("Authorization", "Bearer " + demo.token()))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        List<String> terminado = JsonPath.read(statuses, "$[?(@.isSystem == true)].id");
+
+        mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
+                        .header("Authorization", "Bearer " + demo.token())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Excavación terminada\",\"stageId\":\"" + stageId
+                                + "\",\"statusId\":\"" + terminado.getFirst() + "\"}"))
+                .andExpect(status().isCreated());
 
         mockMvc.perform(delete("/api/projects/{projectId}/stages/{stageId}", projectId, stageId)
                         .header("Authorization", "Bearer " + demo.token()))
@@ -572,8 +615,13 @@ class TaskIntegrationTest {
         mockMvc.perform(get("/api/projects/{projectId}/tasks", projectId)
                         .header("Authorization", "Bearer " + demo.token()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(taskId.toString()))
-                .andExpect(jsonPath("$[0].stageId").doesNotExist());
+                .andExpect(jsonPath("$", hasSize(0)));
+
+        assertEquals("Se eliminó la etapa «" + stageName + "» con 1 tarea terminada",
+                awaitSiteLogWhat(projectId));
+        String how = jdbc.queryForObject(
+                "SELECT how FROM site_log_records WHERE project_id = ?", String.class, projectId);
+        assertEquals("Eliminación de la etapa y de sus tareas terminadas: Excavación terminada", how);
     }
 
     @Test
@@ -608,12 +656,12 @@ class TaskIntegrationTest {
         mockMvc.perform(post("/api/projects/{projectId}/tasks", visibleId)
                         .header("Authorization", "Bearer " + demo.token())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"Tarea visible\"}"))
+                        .content("{\"stageId\":\"" + stageFor(visibleId) + "\",\"title\":\"Tarea visible\"}"))
                 .andExpect(status().isCreated());
         mockMvc.perform(post("/api/projects/{projectId}/tasks", hiddenId)
                         .header("Authorization", "Bearer " + demo.token())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"Tarea oculta\"}"))
+                        .content("{\"stageId\":\"" + stageFor(hiddenId) + "\",\"title\":\"Tarea oculta\"}"))
                 .andExpect(status().isCreated());
         assign(demo.token(), visibleId, worker.userId());
 
@@ -636,12 +684,12 @@ class TaskIntegrationTest {
         mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
                         .header("Authorization", "Bearer " + demo.token())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"Primera tarea\"}"))
+                        .content("{\"stageId\":\"" + stageFor(projectId) + "\",\"title\":\"Primera tarea\"}"))
                 .andExpect(status().isCreated());
         mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
                         .header("Authorization", "Bearer " + demo.token())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"Segunda tarea\"}"))
+                        .content("{\"stageId\":\"" + stageFor(projectId) + "\",\"title\":\"Segunda tarea\"}"))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(get("/api/tasks/board")
@@ -653,6 +701,129 @@ class TaskIntegrationTest {
                 .andExpect(jsonPath("$.truncated").value(true));
     }
 
+    @Test
+    void cambiaElEstadoConservandoLosDemasCamposYGetDevuelveElContratoDelTablero() throws Exception {
+        Session demo = login("admin@demo.com", "Admin123!");
+        UUID projectId = createProject(demo.token(), "Proyecto cambio estado " + UUID.randomUUID());
+        UUID stageId = firstStageId(demo.token(), projectId);
+        String statuses = mockMvc.perform(get("/api/projects/{projectId}/task-statuses", projectId)
+                        .header("Authorization", "Bearer " + demo.token()))
+                .andReturn().getResponse().getContentAsString();
+        String inProgressId = JsonPath.read(statuses, "$[1].id");
+        String created = mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
+                        .header("Authorization", "Bearer " + demo.token())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Mover estado\",\"description\":\"Detalle\","
+                                + "\"fechaFinPrevista\":\"2026-12-31\",\"stageId\":\"" + stageId + "\"}"))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        UUID taskId = UUID.fromString(JsonPath.read(created, "$.id"));
+
+        mockMvc.perform(patch("/api/tasks/{taskId}/status", taskId)
+                        .header("Authorization", "Bearer " + demo.token())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"statusId\":\"" + inProgressId + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(taskId.toString()))
+                .andExpect(jsonPath("$.status.id").value(inProgressId))
+                .andExpect(jsonPath("$.title").value("Mover estado"))
+                .andExpect(jsonPath("$.description").value("Detalle"))
+                .andExpect(jsonPath("$.fechaFinPrevista").value("2026-12-31"))
+                .andExpect(jsonPath("$.stageId").value(stageId.toString()));
+
+        String board = mockMvc.perform(get("/api/tasks/board")
+                        .param("projectId", projectId.toString())
+                        .header("Authorization", "Bearer " + demo.token()))
+                .andReturn().getResponse().getContentAsString();
+        Object boardTask = JsonPath.read(board, "$.tasks[0]");
+        String single = mockMvc.perform(get("/api/tasks/{taskId}", taskId)
+                        .header("Authorization", "Bearer " + demo.token()))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertEquals(boardTask, JsonPath.read(single, "$"));
+    }
+
+    @Test
+    void cambiarEstadoDevuelve404ConEstadoDeOtroProyectoYSinIdValidoDevuelve400() throws Exception {
+        Session demo = login("admin@demo.com", "Admin123!");
+        UUID projectId = createProject(demo.token(), "Proyecto estado propio " + UUID.randomUUID());
+        UUID otherProjectId = createProject(demo.token(), "Proyecto estado ajeno " + UUID.randomUUID());
+        String foreign = mockMvc.perform(get("/api/projects/{projectId}/task-statuses", otherProjectId)
+                        .header("Authorization", "Bearer " + demo.token()))
+                .andReturn().getResponse().getContentAsString();
+        String foreignStatusId = JsonPath.read(foreign, "$[1].id");
+        String created = mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
+                        .header("Authorization", "Bearer " + demo.token())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Tarea\",\"stageId\":\"" + firstStageId(demo.token(), projectId) + "\"}"))
+                .andReturn().getResponse().getContentAsString();
+        UUID taskId = UUID.fromString(JsonPath.read(created, "$.id"));
+
+        mockMvc.perform(patch("/api/tasks/{taskId}/status", taskId)
+                        .header("Authorization", "Bearer " + demo.token())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"statusId\":\"" + foreignStatusId + "\"}"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(patch("/api/tasks/{taskId}/status", taskId)
+                        .header("Authorization", "Bearer " + demo.token())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void cambiarEstadoRechazaSinPermisoYRespetaElTenant() throws Exception {
+        Session demo = login("admin@demo.com", "Admin123!");
+        Session worker = createWorkerSession(DEMO_TENANT, uniqueEmail("estado"));
+        Session other = registerCompanyAndGetSession(uniqueEmail("otro-estado"));
+        UUID projectId = createProject(demo.token(), "Proyecto permiso estado " + UUID.randomUUID());
+        assign(demo.token(), projectId, worker.userId());
+        String statuses = mockMvc.perform(get("/api/projects/{projectId}/task-statuses", projectId)
+                        .header("Authorization", "Bearer " + demo.token()))
+                .andReturn().getResponse().getContentAsString();
+        String statusId = JsonPath.read(statuses, "$[1].id");
+        String created = mockMvc.perform(post("/api/projects/{projectId}/tasks", projectId)
+                        .header("Authorization", "Bearer " + demo.token())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Tarea\",\"stageId\":\"" + firstStageId(demo.token(), projectId) + "\"}"))
+                .andReturn().getResponse().getContentAsString();
+        UUID taskId = UUID.fromString(JsonPath.read(created, "$.id"));
+
+        mockMvc.perform(patch("/api/tasks/{taskId}/status", taskId)
+                        .header("Authorization", "Bearer " + worker.token())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"statusId\":\"" + statusId + "\"}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(patch("/api/tasks/{taskId}/status", taskId)
+                        .header("Authorization", "Bearer " + other.token())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"statusId\":\"" + statusId + "\"}"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/tasks/{taskId}", taskId)
+                        .header("Authorization", "Bearer " + other.token()))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/tasks/{taskId}", UUID.randomUUID())
+                        .header("Authorization", "Bearer " + demo.token()))
+                .andExpect(status().isNotFound());
+    }
+
+    /** Espera a que el listener AFTER_COMMIT de bitácora guarde la entrada. */
+    private String awaitSiteLogWhat(UUID projectId) throws Exception {
+        for (int attempt = 0; attempt < 50; attempt++) {
+            List<String> rows = jdbc.queryForList(
+                    "SELECT what FROM site_log_records WHERE project_id = ?", String.class, projectId);
+            if (!rows.isEmpty()) {
+                return rows.getFirst();
+            }
+            Thread.sleep(100);
+        }
+        throw new AssertionError("No se registró la eliminación de la etapa en la bitácora");
+    }
+
+    /** Primera etapa del proyecto, consultada como el admin demo. */
+    private UUID stageFor(UUID projectId) throws Exception {
+        return firstStageId(login("admin@demo.com", "Admin123!").token(), projectId);
+    }
     private UUID firstStageId(String token, UUID projectId) throws Exception {
         return stageIdAt(token, projectId, 0);
     }

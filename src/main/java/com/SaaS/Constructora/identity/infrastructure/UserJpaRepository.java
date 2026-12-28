@@ -28,7 +28,8 @@ interface UserJpaRepository extends JpaRepository<UserJpaEntity, UUID> {
                    m.canManageInventoryPurchases as canManageInventoryPurchases,
                    m.canRegisterInventoryConsumption as canRegisterInventoryConsumption,
                    m.canReverseInventoryPurchases as canReverseInventoryPurchases,
-                   m.canManageProjectBudget as canManageProjectBudget
+                   m.canManageProjectBudget as canManageProjectBudget,
+                   m.canCreateProjects as canCreateProjects
             from MembershipJpaEntity m join UserJpaEntity u on u.id = m.userId
             where m.tenantId = :tenantId and m.status = :status and m.active = true
             order by u.fullName asc
@@ -49,7 +50,8 @@ interface UserJpaRepository extends JpaRepository<UserJpaEntity, UUID> {
                    m.canManageInventoryPurchases as canManageInventoryPurchases,
                    m.canRegisterInventoryConsumption as canRegisterInventoryConsumption,
                    m.canReverseInventoryPurchases as canReverseInventoryPurchases,
-                   m.canManageProjectBudget as canManageProjectBudget
+                   m.canManageProjectBudget as canManageProjectBudget,
+                   m.canCreateProjects as canCreateProjects
             from MembershipJpaEntity m join UserJpaEntity u on u.id = m.userId
             where m.tenantId = :tenantId and m.status = :status and m.active = true
               and u.id in :userIds

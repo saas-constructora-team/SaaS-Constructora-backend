@@ -4,6 +4,10 @@ import com.SaaS.Constructora.projects.application.ProjectStageService;
 import com.SaaS.Constructora.projects.domain.StageColor;
 import com.SaaS.Constructora.projects.infrastructure.ProjectStage;
 import com.SaaS.Constructora.projects.infrastructure.ProjectStageRepository;
+import com.SaaS.Constructora.projects.infrastructure.Task;
+import com.SaaS.Constructora.projects.infrastructure.TaskRepository;
+import com.SaaS.Constructora.projects.infrastructure.TaskStatus;
+import com.SaaS.Constructora.projects.infrastructure.TaskStatusRepository;
 import com.SaaS.Constructora.projects.interfaces.CreateProjectStageRequest;
 import com.SaaS.Constructora.projects.interfaces.ProjectStageResponse;
 import com.SaaS.Constructora.projects.interfaces.ReorderStagesRequest;
@@ -13,6 +17,7 @@ import com.SaaS.Constructora.projects.interfaces.UpdateStageColorsRequest;
 import com.SaaS.Constructora.identity.domain.Role;
 import com.SaaS.Constructora.shared.events.ProjectChanged;
 import com.SaaS.Constructora.shared.events.ProjectStageClosed;
+import com.SaaS.Constructora.shared.events.ProjectStageDeleted;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -42,8 +47,10 @@ class ProjectStageServiceTest {
     private final ProjectStageRepository repository = mock(ProjectStageRepository.class);
     private final ProjectService projectService = mock(ProjectService.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
+    private final TaskRepository taskRepository = mock(TaskRepository.class);
+    private final TaskStatusRepository statusRepository = mock(TaskStatusRepository.class);
     private final ProjectStageService service =
-            new ProjectStageService(repository, projectService, events);
+            new ProjectStageService(repository, projectService, events, taskRepository, statusRepository);
 
     private final UUID tenantId = UUID.randomUUID();
     private final UUID projectId = UUID.randomUUID();
@@ -149,6 +156,74 @@ class ProjectStageServiceTest {
         service.delete(tenantId, projectId, stage.getId(), userId, Role.ADMIN);
 
         verify(repository).delete(stage);
+    }
+
+    @Test
+    void noEliminaUnaEtapaConTareasSinTerminar() {
+        ProjectStage stage = new ProjectStage(tenantId, projectId, "Etapa", 1);
+        TaskStatus enCurso = new TaskStatus(tenantId, projectId, "En curso", "#F59E0B", 2, false);
+        TaskStatus terminado = new TaskStatus(tenantId, projectId, "Terminado", "#22C55E", 3, false, true);
+        Task pendiente = taskIn(stage, enCurso, "Pendiente");
+        Task hecha = taskIn(stage, terminado, "Hecha");
+        when(repository.findByIdAndTenantIdAndProjectId(stage.getId(), tenantId, projectId))
+                .thenReturn(Optional.of(stage));
+        when(taskRepository.findByTenantIdAndProjectIdAndStageId(tenantId, projectId, stage.getId()))
+                .thenReturn(List.of(hecha, pendiente));
+        when(statusRepository.findByTenantIdAndProjectIdOrderByStatusOrderAsc(tenantId, projectId))
+                .thenReturn(List.of(enCurso, terminado));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> service.delete(tenantId, projectId, stage.getId(), userId, Role.ADMIN));
+
+        assertEquals(HttpStatus.CONFLICT, error.getStatusCode());
+        assertEquals("No se puede eliminar la etapa porque hay tareas realizándose", error.getReason());
+        verify(taskRepository, never()).deleteAll(any());
+        verify(repository, never()).delete(any(ProjectStage.class));
+        verifyNoInteractions(events);
+    }
+
+    @Test
+    void eliminaLaEtapaConSusTareasTerminadasYPublicaElEvento() {
+        ProjectStage stage = new ProjectStage(tenantId, projectId, "Cimentación", 1);
+        TaskStatus terminado = new TaskStatus(tenantId, projectId, "Terminado", "#22C55E", 3, false, true);
+        Task hecha = taskIn(stage, terminado, "Excavación");
+        when(repository.findByIdAndTenantIdAndProjectId(stage.getId(), tenantId, projectId))
+                .thenReturn(Optional.of(stage));
+        when(taskRepository.findByTenantIdAndProjectIdAndStageId(tenantId, projectId, stage.getId()))
+                .thenReturn(List.of(hecha));
+        when(statusRepository.findByTenantIdAndProjectIdOrderByStatusOrderAsc(tenantId, projectId))
+                .thenReturn(List.of(terminado));
+
+        service.delete(tenantId, projectId, stage.getId(), userId, Role.ADMIN);
+
+        verify(taskRepository).deleteAll(List.of(hecha));
+        verify(repository).delete(stage);
+        ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
+        verify(events, times(2)).publishEvent(captor.capture());
+        ProjectStageDeleted deleted = captor.getAllValues().stream()
+                .filter(ProjectStageDeleted.class::isInstance)
+                .map(ProjectStageDeleted.class::cast)
+                .findFirst()
+                .orElseThrow();
+        assertEquals("Cimentación", deleted.stageName());
+        assertEquals(List.of("Excavación"), deleted.deletedTaskTitles());
+        assertEquals(userId, deleted.actorUserId());
+        ProjectChanged changed = captor.getAllValues().stream()
+                .filter(ProjectChanged.class::isInstance)
+                .map(ProjectChanged.class::cast)
+                .findFirst()
+                .orElseThrow();
+        assertEquals(ProjectChanged.STAGE, changed.section());
+        assertEquals(stage.getId(), changed.entityId());
+        assertEquals(projectId, changed.projectId());
+        assertEquals(tenantId, changed.tenantId());
+        assertEquals(userId, changed.actorUserId());
+    }
+
+    private Task taskIn(ProjectStage stage, TaskStatus status, String title) {
+        return new Task(tenantId, projectId, userId, title, null, null,
+                new com.SaaS.Constructora.projects.infrastructure.TaskAreaDetails(),
+                status.getId(), null, null, null, stage.getId());
     }
 
     @Test

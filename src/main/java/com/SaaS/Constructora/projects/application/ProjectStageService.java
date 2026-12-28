@@ -2,6 +2,10 @@ package com.SaaS.Constructora.projects.application;
 import com.SaaS.Constructora.projects.domain.StageColor;
 import com.SaaS.Constructora.projects.infrastructure.ProjectStage;
 import com.SaaS.Constructora.projects.infrastructure.ProjectStageRepository;
+import com.SaaS.Constructora.projects.infrastructure.Task;
+import com.SaaS.Constructora.projects.infrastructure.TaskRepository;
+import com.SaaS.Constructora.projects.infrastructure.TaskStatus;
+import com.SaaS.Constructora.projects.infrastructure.TaskStatusRepository;
 import com.SaaS.Constructora.projects.interfaces.CreateProjectStageRequest;
 import com.SaaS.Constructora.projects.interfaces.ProjectStageResponse;
 import com.SaaS.Constructora.projects.interfaces.UpdateProjectStageRequest;
@@ -11,12 +15,14 @@ import com.SaaS.Constructora.projects.interfaces.UpdateStageColorsRequest;
 import com.SaaS.Constructora.identity.domain.Role;
 import com.SaaS.Constructora.shared.events.ProjectChanged;
 import com.SaaS.Constructora.shared.events.ProjectStageClosed;
+import com.SaaS.Constructora.shared.events.ProjectStageDeleted;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -24,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Casos de uso de las etapas de un proyecto. El acceso se delega en
@@ -36,12 +43,17 @@ public class ProjectStageService {
     private final ProjectStageRepository repository;
     private final ProjectService projectService;
     private final ApplicationEventPublisher events;
+    private final TaskRepository taskRepository;
+    private final TaskStatusRepository statusRepository;
 
     public ProjectStageService(ProjectStageRepository repository, ProjectService projectService,
-                               ApplicationEventPublisher events) {
+                               ApplicationEventPublisher events, TaskRepository taskRepository,
+                               TaskStatusRepository statusRepository) {
         this.repository = repository;
         this.projectService = projectService;
         this.events = events;
+        this.taskRepository = taskRepository;
+        this.statusRepository = statusRepository;
     }
 
     @Transactional(readOnly = true)
@@ -182,12 +194,41 @@ public class ProjectStageService {
         return ProjectStageResponse.from(stage);
     }
 
+    /**
+     * Elimina la etapa. Si tiene tareas sin terminar responde 409; si todas sus
+     * tareas están en el estado del sistema «Terminado», las borra junto con la
+     * etapa y publica {@link ProjectStageDeleted} para que la bitácora lo registre.
+     */
     @Transactional
     public void delete(UUID tenantId, UUID projectId, UUID stageId,
                        UUID userId, Role role) {
         projectService.ensureUserCanAccessProject(projectId, tenantId, userId, role);
         ProjectStage stage = requireStage(tenantId, projectId, stageId);
+        List<Task> tasks = taskRepository.findByTenantIdAndProjectIdAndStageId(
+                tenantId, projectId, stageId);
+        if (!tasks.isEmpty()) {
+            Set<UUID> finishedStatusIds = statusRepository
+                    .findByTenantIdAndProjectIdOrderByStatusOrderAsc(tenantId, projectId)
+                    .stream()
+                    .filter(TaskStatus::isSystemStatus)
+                    .map(TaskStatus::getId)
+                    .collect(Collectors.toSet());
+            boolean hasTasksInProgress = tasks.stream()
+                    .anyMatch(task -> !finishedStatusIds.contains(task.getStatusId()));
+            if (hasTasksInProgress) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "No se puede eliminar la etapa porque hay tareas realizándose");
+            }
+            // Los adjuntos de cada tarea se borran en cascada por la FK de task_attachments.
+            taskRepository.deleteAll(tasks);
+        }
         repository.delete(stage);
+        if (!tasks.isEmpty()) {
+            events.publishEvent(new ProjectStageDeleted(
+                    UUID.randomUUID(), tenantId, projectId, stage.getId(), userId,
+                    stage.getName(), tasks.stream().map(Task::getTitle).toList(),
+                    LocalDateTime.now()));
+        }
         events.publishEvent(ProjectChanged.of(tenantId, projectId,
                 ProjectChanged.STAGE, stage.getId(), userId));
     }

@@ -2,6 +2,7 @@ package com.SaaS.Constructora.realtime.application;
 
 import com.SaaS.Constructora.realtime.infrastructure.RealtimeSubscriptionRegistry;
 import com.SaaS.Constructora.shared.events.DocumentVersionUploaded;
+import com.SaaS.Constructora.shared.events.MembershipRevoked;
 import com.SaaS.Constructora.shared.events.ProjectAssignmentChanged;
 import com.SaaS.Constructora.shared.events.ProjectChanged;
 import com.SaaS.Constructora.shared.events.ProjectCreated;
@@ -17,8 +18,11 @@ public class ProjectChangeEventRelay {
 
     private final RealtimeSubscriptionRegistry registry;
 
-    public ProjectChangeEventRelay(RealtimeSubscriptionRegistry registry) {
+    private final RealtimeAccessPolicy accessPolicy;
+    public ProjectChangeEventRelay(RealtimeSubscriptionRegistry registry,
+                                   RealtimeAccessPolicy accessPolicy) {
         this.registry = registry;
+        this.accessPolicy = accessPolicy;
     }
 
     @ApplicationModuleListener
@@ -34,8 +38,15 @@ public class ProjectChangeEventRelay {
 
     @ApplicationModuleListener
     public void on(ProjectAssignmentChanged event) {
+        // Primero se invalida el acceso de la persona afectada, para que el publish ya use el valor nuevo.
+        accessPolicy.invalidateUser(event.tenantId(), event.userId());
         registry.publish(ProjectChanged.of(event.tenantId(), event.projectId(),
                 ProjectChanged.ASSIGNMENT, event.assignmentId(), event.actorUserId()));
+    }
+
+    @ApplicationModuleListener
+    public void on(MembershipRevoked event) {
+        accessPolicy.invalidateUser(event.tenantId(), event.userId());
     }
 
     @ApplicationModuleListener

@@ -24,6 +24,7 @@ public record ProjectChanged(
     public static final String SITE_LOG = "SITE_LOG";
     public static final String DOCUMENT = "DOCUMENT";
     public static final String INVENTORY = "INVENTORY";
+    public static final String TASK = "TASK";
 
     public static ProjectChanged of(UUID tenantId, UUID projectId, String section,
                                     UUID entityId, UUID actorUserId) {

@@ -2,6 +2,7 @@ package com.SaaS.Constructora.projects;
 
 import com.SaaS.Constructora.documents.application.ports.FileUpload;
 import com.SaaS.Constructora.documents.application.ports.ObjectStoragePort;
+import com.SaaS.Constructora.identity.application.ProjectCreationTenantResolver;
 import com.SaaS.Constructora.identity.application.TenantQueryService;
 import com.SaaS.Constructora.identity.domain.Role;
 import com.SaaS.Constructora.projects.application.ProjectService;
@@ -23,6 +24,8 @@ import com.SaaS.Constructora.projects.interfaces.CreateProjectRequest;
 import com.SaaS.Constructora.projects.interfaces.ProjectResponse;
 import com.SaaS.Constructora.projects.interfaces.UpdateProjectRequest;
 import com.SaaS.Constructora.shared.events.ProjectCreated;
+import com.SaaS.Constructora.shared.security.TenantScope;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -38,6 +41,7 @@ import java.io.ByteArrayInputStream;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -57,6 +61,8 @@ class ProjectServiceTest {
 
     private final ProjectRepository repository = mock(ProjectRepository.class);
     private final TenantQueryService tenantQueryService = mock(TenantQueryService.class);
+    private final ProjectCreationTenantResolver tenantResolver = mock(ProjectCreationTenantResolver.class);
+    private final TenantScope tenantScope = mock(TenantScope.class);
     private final ProjectAssignmentRepository assignmentRepository =
             mock(ProjectAssignmentRepository.class);
     private final ProjectStageRepository stageRepository = mock(ProjectStageRepository.class);
@@ -66,19 +72,29 @@ class ProjectServiceTest {
     private final ProjectPhotoRepository photoRepository = mock(ProjectPhotoRepository.class);
     private final ObjectStoragePort storage = mock(ObjectStoragePort.class);
     private final ProjectService service = new ProjectService(
-            repository, tenantQueryService, assignmentRepository, stageRepository,
-            statusRepository, areaRepository, events, photoRepository, storage);
+            repository, tenantQueryService, tenantResolver, tenantScope,
+            assignmentRepository, stageRepository, statusRepository, areaRepository,
+            events, photoRepository, storage);
+
+    @BeforeEach
+    void ejecutaDentroDelScope() {
+        when(tenantScope.runAs(any(), any(), any()))
+                .thenAnswer(invocation -> ((Supplier<?>) invocation.getArgument(2)).get());
+    }
 
     @SuppressWarnings("unchecked")
     @Test
     void creaElProyectoConElTenantRecibidoYCreaLasEtapasIniciales() {
         UUID tenantId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
+        when(tenantResolver.resolve(userId, null))
+                .thenReturn(new ProjectCreationTenantResolver.ProjectCreationTarget(tenantId, Role.ADMIN));
         when(repository.save(any(Project.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        ProjectResponse response = service.create(tenantId, userId, Role.ADMIN,
+        ProjectResponse response = service.create(tenantId, userId, null,
                 new CreateProjectRequest("Torre Central", "Inmobiliaria XYZ", "Bogotá"));
 
+        verify(tenantScope).runAs(eq(tenantId), eq(Role.ADMIN), any());
         verify(tenantQueryService).ensureExists(tenantId);
         assertEquals(tenantId, response.tenantId());
         assertEquals("Torre Central", response.name());
@@ -125,11 +141,14 @@ class ProjectServiceTest {
     @Test
     void noGuardaSiLaEmpresaNoExiste() {
         UUID tenantId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        when(tenantResolver.resolve(userId, null))
+                .thenReturn(new ProjectCreationTenantResolver.ProjectCreationTarget(tenantId, Role.ADMIN));
         doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN, "no existe"))
                 .when(tenantQueryService).ensureExists(tenantId);
 
         assertThrows(ResponseStatusException.class, () -> service.create(
-                tenantId, UUID.randomUUID(), Role.ADMIN,
+                tenantId, userId, null,
                 new CreateProjectRequest("Torre Central", null, null)));
 
         verify(repository, never()).save(any(Project.class));
@@ -139,19 +158,43 @@ class ProjectServiceTest {
     }
 
     @Test
-    void memberNoPuedeCrearProyectos() {
-        UUID tenantId = UUID.randomUUID();
+    void siElResolvedorRechazaNoSeEscribeNiSeAbreElScope() {
+        UUID activeTenantId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID requested = UUID.randomUUID();
+        when(tenantResolver.resolve(userId, requested))
+                .thenThrow(new ResponseStatusException(HttpStatus.FORBIDDEN, "sin permiso"));
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> service.create(tenantId, UUID.randomUUID(), Role.MEMBER,
-                        new CreateProjectRequest("Torre Central", null, null)));
+                () -> service.create(activeTenantId, userId, requested,
+                        new CreateProjectRequest("Torre Central", null, null, requested)));
 
         assertEquals(HttpStatus.FORBIDDEN, error.getStatusCode());
-        verifyNoInteractions(tenantQueryService);
+        verifyNoInteractions(tenantScope, tenantQueryService);
         verify(repository, never()).save(any(Project.class));
         verifyNoInteractions(stageRepository);
         verifyNoInteractions(statusRepository);
         verifyNoInteractions(events);
+    }
+
+    @Test
+    void creaEnElTenantResueltoCuandoDifiereDelTenantActivoDelJwt() {
+        UUID activeTenantId = UUID.randomUUID();
+        UUID ownedTenantId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        when(tenantResolver.resolve(userId, null))
+                .thenReturn(new ProjectCreationTenantResolver.ProjectCreationTarget(ownedTenantId, Role.ADMIN));
+        when(repository.save(any(Project.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        ProjectResponse response = service.create(activeTenantId, userId, null,
+                new CreateProjectRequest("Torre Central", null, null));
+
+        verify(tenantScope).runAs(eq(ownedTenantId), eq(Role.ADMIN), any());
+        verify(tenantQueryService).ensureExists(ownedTenantId);
+        assertEquals(ownedTenantId, response.tenantId());
+        ArgumentCaptor<ProjectCreated> eventCaptor = ArgumentCaptor.forClass(ProjectCreated.class);
+        verify(events).publishEvent(eventCaptor.capture());
+        assertEquals(ownedTenantId, eventCaptor.getValue().tenantId());
     }
 
     @Test

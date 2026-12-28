@@ -1,14 +1,18 @@
 package com.SaaS.Constructora.identity.interfaces;
 
 import com.SaaS.Constructora.identity.application.PermissionManagementUseCase;
+import com.SaaS.Constructora.identity.application.RevokeMembershipUseCase;
 import com.SaaS.Constructora.identity.application.UserQueryService;
 import com.SaaS.Constructora.identity.interfaces.dto.UserResponse;
 import com.SaaS.Constructora.shared.security.AuthenticatedUser;
 import com.SaaS.Constructora.shared.security.CurrentUser;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -25,11 +29,14 @@ class UserController {
 
     private final UserQueryService userQueryService;
     private final PermissionManagementUseCase permissionManagementUseCase;
+    private final RevokeMembershipUseCase revokeMembershipUseCase;
 
     UserController(UserQueryService userQueryService,
-                   PermissionManagementUseCase permissionManagementUseCase) {
+                   PermissionManagementUseCase permissionManagementUseCase,
+                   RevokeMembershipUseCase revokeMembershipUseCase) {
         this.userQueryService = userQueryService;
         this.permissionManagementUseCase = permissionManagementUseCase;
+        this.revokeMembershipUseCase = revokeMembershipUseCase;
     }
 
     @GetMapping
@@ -39,6 +46,15 @@ class UserController {
                 .stream()
                 .map(UserResponse::from)
                 .toList();
+    }
+
+    /** Revoca la membresía de un usuario en la empresa del solicitante (solo ADMIN). */
+    @DeleteMapping("/{userId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void revokeMembership(@CurrentUser AuthenticatedUser user,
+                          @PathVariable UUID userId) {
+        user.requireAdmin();
+        revokeMembershipUseCase.revoke(user.tenantId(), userId, user.userId());
     }
 
     /** Habilita los permisos de administración del usuario indicado. */
@@ -200,5 +216,23 @@ class UserController {
     UserResponse disableInventoryPurchasesReverse(@CurrentUser AuthenticatedUser user, @PathVariable UUID userId) {
         user.requireAdmin();
         return UserResponse.from(permissionManagementUseCase.disableInventoryPurchasesReverse(user.tenantId(), userId));
+    }
+
+    /** Habilita a un MEMBER para crear proyectos en la empresa de su membresía. */
+    @PostMapping("/{userId}/cross-tenant-project-creation/enable")
+    UserResponse enableCrossTenantProjectCreation(@CurrentUser AuthenticatedUser user,
+                                                  @PathVariable UUID userId) {
+        user.requireAdmin();
+        return UserResponse.from(permissionManagementUseCase.enableCrossTenantProjectCreation(
+                user.tenantId(), user.userId(), userId));
+    }
+
+    /** Revoca el permiso de crear proyectos en la empresa de la membresía. */
+    @PostMapping("/{userId}/cross-tenant-project-creation/disable")
+    UserResponse disableCrossTenantProjectCreation(@CurrentUser AuthenticatedUser user,
+                                                   @PathVariable UUID userId) {
+        user.requireAdmin();
+        return UserResponse.from(permissionManagementUseCase.disableCrossTenantProjectCreation(
+                user.tenantId(), user.userId(), userId));
     }
 }

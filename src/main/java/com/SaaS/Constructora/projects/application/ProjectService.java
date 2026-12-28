@@ -4,8 +4,10 @@ import com.SaaS.Constructora.documents.application.ports.FileUpload;
 import com.SaaS.Constructora.documents.application.ports.ObjectStoragePort;
 import com.SaaS.Constructora.documents.domain.AssetKind;
 import com.SaaS.Constructora.documents.domain.FilePolicy;
+import com.SaaS.Constructora.identity.application.ProjectCreationTenantResolver;
 import com.SaaS.Constructora.identity.application.TenantQueryService;
 import com.SaaS.Constructora.identity.domain.Role;
+import com.SaaS.Constructora.shared.security.TenantScope;
 import com.SaaS.Constructora.projects.application.ports.ProjectAssignmentRepository;
 import com.SaaS.Constructora.projects.application.ports.ProjectTenantPort;
 import com.SaaS.Constructora.projects.domain.ProjectPhoto;
@@ -60,6 +62,8 @@ public class ProjectService implements ProjectTenantPort {
 
     private final ProjectRepository repository;
     private final TenantQueryService tenantQueryService;
+    private final ProjectCreationTenantResolver tenantResolver;
+    private final TenantScope tenantScope;
     private final ProjectAssignmentRepository assignmentRepository;
     private final ProjectStageRepository stageRepository;
     private final TaskStatusRepository statusRepository;
@@ -69,6 +73,7 @@ public class ProjectService implements ProjectTenantPort {
     private final ObjectStoragePort storage;
 
     public ProjectService(ProjectRepository repository, TenantQueryService tenantQueryService,
+                          ProjectCreationTenantResolver tenantResolver, TenantScope tenantScope,
                           ProjectAssignmentRepository assignmentRepository,
                           ProjectStageRepository stageRepository,
                           TaskStatusRepository statusRepository,
@@ -78,6 +83,8 @@ public class ProjectService implements ProjectTenantPort {
                           ObjectStoragePort storage) {
         this.repository = repository;
         this.tenantQueryService = tenantQueryService;
+        this.tenantResolver = tenantResolver;
+        this.tenantScope = tenantScope;
         this.assignmentRepository = assignmentRepository;
         this.stageRepository = stageRepository;
         this.statusRepository = statusRepository;
@@ -87,9 +94,27 @@ public class ProjectService implements ProjectTenantPort {
         this.storage = storage;
     }
 
+    /**
+     * Crea un proyecto en el tenant autorizado por {@link ProjectCreationTenantResolver},
+     * que puede diferir del tenant activo del JWT. Toda la escritura se ejecuta
+     * dentro de {@link TenantScope} con el tenant y rol destino, y el contexto
+     * anterior se restaura siempre.
+     */
     @Transactional
-    public ProjectResponse create(UUID tenantId, UUID userId, Role role, CreateProjectRequest req) {
-        requireCanCreate(role);
+    public ProjectResponse create(UUID activeTenantId, UUID userId, UUID requestedTargetTenantId,
+                                  CreateProjectRequest req) {
+        ProjectCreationTenantResolver.ProjectCreationTarget target =
+                tenantResolver.resolve(userId, requestedTargetTenantId);
+        UUID targetTenantId = target.tenantId();
+        if (!targetTenantId.equals(activeTenantId)) {
+            log.info("Creación de proyecto en tenant distinto al activo: actor={} tenantActivo={} tenantDestino={}",
+                    userId, activeTenantId, targetTenantId);
+        }
+        return tenantScope.runAs(targetTenantId, target.role(),
+                () -> doCreate(targetTenantId, userId, req));
+    }
+
+    private ProjectResponse doCreate(UUID tenantId, UUID userId, CreateProjectRequest req) {
         // Validación contextual: la empresa debe existir antes de asociarle proyectos.
         tenantQueryService.ensureExists(tenantId);
         Project project = new Project(tenantId, req.toDetails());
@@ -275,13 +300,6 @@ public class ProjectService implements ProjectTenantPort {
         repository.delete(requireProjectOfTenant(tenantId, projectId));
         events.publishEvent(ProjectChanged.of(tenantId, projectId,
                 ProjectChanged.PROJECT, projectId, userId));
-    }
-
-    private void requireCanCreate(Role role) {
-        if (!role.canCreateProject()) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN, "Se requiere rol de administrador para crear proyectos");
-        }
     }
 
     private void requireCanDelete(Role role) {
