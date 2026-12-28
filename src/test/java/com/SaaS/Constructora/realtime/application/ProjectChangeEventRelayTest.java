@@ -2,6 +2,7 @@ package com.SaaS.Constructora.realtime.application;
 
 import com.SaaS.Constructora.realtime.infrastructure.RealtimeSubscriptionRegistry;
 import com.SaaS.Constructora.shared.events.DocumentVersionUploaded;
+import com.SaaS.Constructora.shared.events.MembershipRevoked;
 import com.SaaS.Constructora.shared.events.ProjectAssignmentChanged;
 import com.SaaS.Constructora.shared.events.ProjectChanged;
 import com.SaaS.Constructora.shared.events.ProjectCreated;
@@ -14,12 +15,14 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 /** El relay traduce eventos de integración existentes; no publica datos nuevos. */
 class ProjectChangeEventRelayTest {
 
     private final RealtimeSubscriptionRegistry registry = mock(RealtimeSubscriptionRegistry.class);
-    private final ProjectChangeEventRelay relay = new ProjectChangeEventRelay(registry);
+    private final RealtimeAccessPolicy accessPolicy = mock(RealtimeAccessPolicy.class);
+    private final ProjectChangeEventRelay relay = new ProjectChangeEventRelay(registry, accessPolicy);
     private final UUID tenantId = UUID.randomUUID();
     private final UUID projectId = UUID.randomUUID();
     private final UUID actorId = UUID.randomUUID();
@@ -46,8 +49,9 @@ class ProjectChangeEventRelayTest {
     @Test
     void traduceCambiosDeAsignacion() {
         UUID assignmentId = UUID.randomUUID();
+        UUID affectedUserId = UUID.randomUUID();
         relay.on(new ProjectAssignmentChanged(UUID.randomUUID(), tenantId, projectId,
-                assignmentId, UUID.randomUUID(), actorId, "CREATED", "Asignación creada",
+                assignmentId, affectedUserId, actorId, "CREATED", "Asignación creada",
                 LocalDateTime.now()));
 
         assertEquals(ProjectChanged.ASSIGNMENT, captured().section());
@@ -55,6 +59,17 @@ class ProjectChangeEventRelayTest {
         assertEquals(projectId, captured().projectId());
         assertEquals(assignmentId, captured().entityId());
         assertEquals(actorId, captured().actorUserId());
+        verify(accessPolicy).invalidateUser(tenantId, affectedUserId);
+    }
+
+    @Test
+    void invalidaElAccesoDeLaPersonaCuandoSeRevocaSuMembresia() {
+        UUID userId = UUID.randomUUID();
+        relay.on(new MembershipRevoked(UUID.randomUUID(), tenantId, UUID.randomUUID(),
+                userId, actorId, LocalDateTime.now()));
+
+        verify(accessPolicy).invalidateUser(tenantId, userId);
+        verifyNoInteractions(registry);
     }
 
     @Test

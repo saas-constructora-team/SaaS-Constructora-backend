@@ -2,6 +2,7 @@ package com.SaaS.Constructora.projects.interfaces;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
@@ -24,6 +25,7 @@ public record CreateTaskRequest(
         @Valid
         AreaDetailsRequest areaDetails,
 
+        @NotNull(message = "La etapa de la tarea es obligatoria")
         UUID stageId
 ) {
     public CreateTaskRequest(String title, String description) {

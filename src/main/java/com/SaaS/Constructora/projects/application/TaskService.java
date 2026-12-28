@@ -17,6 +17,8 @@ import com.SaaS.Constructora.projects.interfaces.TaskResponse;
 
 import com.SaaS.Constructora.identity.application.TaskCreationPermissionService;
 import com.SaaS.Constructora.identity.domain.Role;
+import com.SaaS.Constructora.shared.events.ProjectChanged;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -49,13 +51,15 @@ public class TaskService {
     private final ProjectAreaRepository areaRepository;
     private final ProjectAssignmentRepository assignmentRepository;
     private final ProjectStageRepository stageRepository;
+    private final ApplicationEventPublisher events;
 
     public TaskService(TaskRepository repository, ProjectService projectService,
                        TaskCreationPermissionService permissionService,
                        TaskStatusRepository statusRepository,
                        ProjectAreaRepository areaRepository,
                        ProjectAssignmentRepository assignmentRepository,
-                       ProjectStageRepository stageRepository) {
+                       ProjectStageRepository stageRepository,
+                       ApplicationEventPublisher events) {
         this.repository = repository;
         this.projectService = projectService;
         this.permissionService = permissionService;
@@ -63,6 +67,7 @@ public class TaskService {
         this.areaRepository = areaRepository;
         this.assignmentRepository = assignmentRepository;
         this.stageRepository = stageRepository;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -141,8 +146,8 @@ public class TaskService {
     }
 
     /**
-     * Mueve una tarea a otra etapa de su mismo proyecto, o la deja sin etapa
-     * cuando `stageId` es nulo. No cambia el proyecto: la etapa destino se
+     * Mueve una tarea a otra etapa de su mismo proyecto. La obligatoriedad de
+     * `stageId` se valida en el DTO. No cambia el proyecto: la etapa destino se
      * valida contra el proyecto y el tenant de la tarea.
      */
     @Transactional
@@ -161,7 +166,9 @@ public class TaskService {
         }
 
         task.moveToStage(stageId);
-        return toResponse(repository.save(task), tenantId);
+        Task saved = repository.save(task);
+        publishTaskChanged(tenantId, saved, userId);
+        return toResponse(saved, tenantId);
     }
 
     @Transactional
@@ -193,6 +200,7 @@ public class TaskService {
                 status.getId(), area == null ? null : area.getId(),
                 assignee == null ? null : assignee.getId(),
                 validator == null ? null : validator.getId(), stageId));
+        publishTaskChanged(tenantId, saved, userId);
         return TaskResponse.from(saved, status, area, assignee, validator);
     }
 
@@ -233,7 +241,42 @@ public class TaskService {
                 toDetails(request.areaDetails()), status.getId(), area == null ? null : area.getId(),
                 assignee == null ? null : assignee.getId(),
                 validator == null ? null : validator.getId(), stageId);
-        return toResponse(repository.save(task), tenantId);
+        Task saved = repository.save(task);
+        publishTaskChanged(tenantId, saved, userId);
+        return toResponse(saved, tenantId);
+    }
+
+    /** Cambia solo el estado de una tarea; el estado debe ser del proyecto y tenant de la tarea. */
+    @Transactional
+    public TaskResponse changeStatus(UUID tenantId, UUID taskId, UUID userId, Role role,
+                                     UUID statusId) {
+        permissionService.requireCanCreateTasks(tenantId, userId);
+        Task task = requireTask(tenantId, taskId);
+        projectService.ensureUserCanAccessProject(task.getProjectId(), tenantId, userId, role);
+        TaskStatus status = requireStatus(tenantId, task.getProjectId(), statusId);
+        task.changeStatus(status.getId());
+        Task saved = repository.save(task);
+        publishTaskChanged(tenantId, saved, userId);
+        return toResponse(saved, tenantId);
+    }
+
+    /** Lee una tarea con el mismo contrato del tablero. */
+    @Transactional(readOnly = true)
+    public TaskResponse get(UUID tenantId, UUID taskId, UUID userId, Role role) {
+        Task task = requireTask(tenantId, taskId);
+        projectService.ensureUserCanAccessProject(task.getProjectId(), tenantId, userId, role);
+        return toResponse(task, tenantId);
+    }
+
+    private Task requireTask(UUID tenantId, UUID taskId) {
+        return repository.findByIdAndTenantId(taskId, tenantId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Tarea no encontrada"));
+    }
+
+    private void publishTaskChanged(UUID tenantId, Task task, UUID userId) {
+        events.publishEvent(ProjectChanged.of(tenantId, task.getProjectId(),
+                ProjectChanged.TASK, task.getId(), userId));
     }
 
     private TaskAreaDetails toDetails(AreaDetailsRequest details) {

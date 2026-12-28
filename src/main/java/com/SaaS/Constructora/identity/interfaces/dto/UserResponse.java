@@ -20,7 +20,8 @@ public record UserResponse(
         boolean canManageInventoryPurchases,
         boolean canRegisterInventoryConsumption,
         boolean canReverseInventoryPurchases,
-        boolean canManageProjectBudget
+        boolean canManageProjectBudget,
+        boolean canCreateProjects
 ) {
     public static UserResponse from(UserSummary user) {
         return new UserResponse(user.id(), user.email(), user.fullName(), user.username(),
@@ -28,6 +29,7 @@ public record UserResponse(
                 user.canViewAssignmentCandidates(), user.canCreateTasks(),
                 user.canManageSiteLog(), user.canViewInventory(), user.canViewInventoryCosts(),
                 user.canManageInventoryPurchases(), user.canRegisterInventoryConsumption(),
-                user.canReverseInventoryPurchases(), user.canManageProjectBudget());
+                user.canReverseInventoryPurchases(), user.canManageProjectBudget(),
+                user.canCreateProjects());
     }
 }

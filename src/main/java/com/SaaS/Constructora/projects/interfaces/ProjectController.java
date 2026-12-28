@@ -30,7 +30,7 @@ public class ProjectController {
             @CurrentUser AuthenticatedUser user,
             @Valid @RequestBody CreateProjectRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(service.create(user.tenantId(), user.userId(), user.role(), request));
+                .body(service.create(user.tenantId(), user.userId(), request.targetTenantId(), request));
     }
 
     @GetMapping

@@ -60,6 +60,9 @@ class MembershipJpaEntity {
     @Column(name = "can_manage_project_budget", nullable = false)
     private boolean canManageProjectBudget;
 
+    @Column(name = "can_create_projects", nullable = false)
+    private boolean canCreateProjects;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -113,6 +116,21 @@ class MembershipJpaEntity {
                         boolean canManageInventoryPurchases, boolean canRegisterInventoryConsumption,
                         boolean canReverseInventoryPurchases, boolean canManageProjectBudget,
                         LocalDateTime createdAt) {
+        this(id, userId, tenantId, role, status, active, canCreatePersonnel,
+                canViewAssignmentCandidates, canCreateTasks, canManageSiteLog,
+                canViewInventory, canViewInventoryCosts, canManageInventoryPurchases,
+                canRegisterInventoryConsumption, canReverseInventoryPurchases,
+                canManageProjectBudget, false, createdAt);
+    }
+
+    MembershipJpaEntity(UUID id, UUID userId, UUID tenantId, Role role, MembershipStatus status,
+                        boolean active, boolean canCreatePersonnel,
+                        boolean canViewAssignmentCandidates, boolean canCreateTasks,
+                        boolean canManageSiteLog,
+                        boolean canViewInventory, boolean canViewInventoryCosts,
+                        boolean canManageInventoryPurchases, boolean canRegisterInventoryConsumption,
+                        boolean canReverseInventoryPurchases, boolean canManageProjectBudget,
+                        boolean canCreateProjects, LocalDateTime createdAt) {
         this.id = id;
         this.userId = userId;
         this.tenantId = tenantId;
@@ -129,6 +147,7 @@ class MembershipJpaEntity {
         this.canRegisterInventoryConsumption = canRegisterInventoryConsumption;
         this.canReverseInventoryPurchases = canReverseInventoryPurchases;
         this.canManageProjectBudget = canManageProjectBudget;
+        this.canCreateProjects = canCreateProjects;
         this.createdAt = createdAt;
     }
 
@@ -148,6 +167,7 @@ class MembershipJpaEntity {
     boolean isCanRegisterInventoryConsumption() { return canRegisterInventoryConsumption; }
     boolean isCanReverseInventoryPurchases() { return canReverseInventoryPurchases; }
     boolean isCanManageProjectBudget() { return canManageProjectBudget; }
+    boolean isCanCreateProjects() { return canCreateProjects; }
     LocalDateTime getCreatedAt() { return createdAt; }
 
     void setActive(boolean active) { this.active = active; }
@@ -161,4 +181,5 @@ class MembershipJpaEntity {
     void setCanRegisterInventoryConsumption(boolean canRegisterInventoryConsumption) { this.canRegisterInventoryConsumption = canRegisterInventoryConsumption; }
     void setCanReverseInventoryPurchases(boolean canReverseInventoryPurchases) { this.canReverseInventoryPurchases = canReverseInventoryPurchases; }
     void setCanManageProjectBudget(boolean canManageProjectBudget) { this.canManageProjectBudget = canManageProjectBudget; }
+    void setCanCreateProjects(boolean canCreateProjects) { this.canCreateProjects = canCreateProjects; }
 }

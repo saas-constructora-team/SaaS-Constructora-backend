@@ -22,6 +22,9 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
     /** Tarea por ID siempre dentro del tenant del usuario autenticado. */
     Optional<Task> findByIdAndTenantId(UUID id, UUID tenantId);
 
+    /** Tareas de una etapa, siempre dentro del tenant y del proyecto. */
+    List<Task> findByTenantIdAndProjectIdAndStageId(UUID tenantId, UUID projectId, UUID stageId);
+
     boolean existsByTenantIdAndProjectIdAndStatusId(
             UUID tenantId, UUID projectId, UUID statusId);
 }

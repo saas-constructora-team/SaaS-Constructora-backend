@@ -38,4 +38,6 @@ interface ActiveUserProjection {
     boolean getCanReverseInventoryPurchases();
 
     boolean getCanManageProjectBudget();
+
+    boolean getCanCreateProjects();
 }

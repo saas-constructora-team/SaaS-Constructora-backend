@@ -58,6 +58,7 @@ class MembershipRepositoryAdapter implements MembershipRepository {
                 membership.isInventoryConsumptionRegisterAllowed(),
                 membership.isInventoryPurchasesReverseAllowed(),
                 membership.isProjectBudgetManageAllowed(),
+                membership.isCrossTenantProjectCreationAllowed(),
                 membership.getCreatedAt()));
     }
 
@@ -73,6 +74,6 @@ class MembershipRepositoryAdapter implements MembershipRepository {
                 e.isCanManageSiteLog(), e.isCanViewInventory(), e.isCanViewInventoryCosts(),
                 e.isCanManageInventoryPurchases(), e.isCanRegisterInventoryConsumption(),
                 e.isCanReverseInventoryPurchases(), e.isCanManageProjectBudget(),
-                e.getCreatedAt());
+                e.isCanCreateProjects(), e.getCreatedAt());
     }
 }

@@ -12,6 +12,7 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 
 public record CreateProjectRequest(
         @NotBlank(message = "El nombre del proyecto es obligatorio")
@@ -40,12 +41,19 @@ public record CreateProjectRequest(
         Boolean hasDeeds,
         Boolean hasTopographicSurvey,
         Boolean hasPreviousPlans,
-        Boolean hasSitePhotos
+        Boolean hasSitePhotos,
+        UUID targetTenantId
 ) {
     /** Constructor de compatibilidad para los campos originales. */
     public CreateProjectRequest(String name, String clientName, String location) {
         this(name, clientName, location, null, null, null, null, null, null,
-                null, null, null, null, null, null, null, null, false, false, false, false);
+                null, null, null, null, null, null, null, null, false, false, false, false, null);
+    }
+
+    /** Constructor de compatibilidad con destino explícito. */
+    public CreateProjectRequest(String name, String clientName, String location, UUID targetTenantId) {
+        this(name, clientName, location, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, false, false, false, false, targetTenantId);
     }
 
     public ProjectDetails toDetails() {

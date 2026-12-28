@@ -9,8 +9,6 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
@@ -23,7 +21,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
-import java.util.UUID;
 
 /**
  * Valida que el usuario autenticado tenga una membresía activa en el tenant
@@ -35,12 +32,6 @@ import java.util.UUID;
  * cualquier controlador.
  */
 public class MembershipValidationFilter extends OncePerRequestFilter {
-
-    /** Nombre del filtro Hibernate que aplica el aislamiento por tenant. */
-    static final String TENANT_FILTER = "tenantFilter";
-
-    /** Parámetro con el que se alimenta el filtro Hibernate. */
-    static final String TENANT_FILTER_PARAM = "tenantId";
 
     private static final Logger log = LoggerFactory.getLogger(MembershipValidationFilter.class);
 
@@ -94,15 +85,12 @@ public class MembershipValidationFilter extends OncePerRequestFilter {
             return;
         }
 
+        TenantScope tenantScope = new TenantScope(entityManager);
         try {
-            UUID tenantId = membership.getTenantId();
-            TenantContext.setCurrentTenantId(tenantId);
-            TenantContext.setCurrentRole(membership.getRole());
-            enableTenantFilter(tenantId);
-
+            tenantScope.bind(membership.getTenantId(), membership.getRole());
             filterChain.doFilter(request, response);
         } finally {
-            TenantContext.clear();
+            tenantScope.clear();
         }
     }
 
@@ -128,31 +116,5 @@ public class MembershipValidationFilter extends OncePerRequestFilter {
             return null;
         }
         return AuthenticatedUser.from(jwt);
-    }
-
-    /**
-     * Habilita el filtro Hibernate {@code tenantFilter} en la sesión actual para
-     * que las consultas queden acotadas al tenant incluso si una capa olvida
-     * filtrar explícitamente.
-     * <p>
-     * El filtro solo se activa si está declarado en el modelo y si Hibernate ya
-     * tiene una sesión ligada al hilo. {@link WebConfig} registra
-     * {@code OpenEntityManagerInViewFilter} antes de la cadena de seguridad para
-     * que esa sesión sea la misma que usan los controladores y repositorios.
-     */
-    private void enableTenantFilter(UUID tenantId) {
-        SessionFactory sessionFactory = entityManager.getEntityManagerFactory()
-                .unwrap(SessionFactory.class);
-        if (!sessionFactory.getDefinedFilterNames().contains(TENANT_FILTER)) {
-            return;
-        }
-        try {
-            Session session = entityManager.unwrap(Session.class);
-            session.enableFilter(TENANT_FILTER)
-                    .setParameter(TENANT_FILTER_PARAM, tenantId);
-        } catch (IllegalStateException ex) {
-            log.debug("No hay una sesión Hibernate activa para habilitar {} en esta petición",
-                    TENANT_FILTER);
-        }
     }
 }
